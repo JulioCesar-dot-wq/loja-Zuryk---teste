@@ -57,6 +57,7 @@ const PRODUCTS = [
 
 const BRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const $ = (id) => document.getElementById(id);
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let cart = [];
 let storeConfig = { storeName: "Zuryk", whatsappNumber: "5511999999999" };
@@ -117,8 +118,10 @@ function renderProducts() {
         return;
       }
       addToCart(p, selectedSize, btn);
+      FX.burst(card);
     });
     grid.appendChild(card);
+    FX.attach(card);
   }
 }
 
@@ -256,6 +259,190 @@ $("chatForm").addEventListener("submit", (e) => {
   input.value = "";
   sendMessage(text);
 });
+
+const FX = (() => {
+  if (REDUCED_MOTION) return { attach() {}, burst() {} };
+
+  const SIZE = 7;
+  const DELAY_MAX = 0.45;
+  const LIFE = 1.15;
+  const GAP_CHANCE = 0.06;
+
+  function attach(card) {
+    const wrap = card.querySelector(".card-img");
+    const img = wrap?.querySelector("img");
+    if (!wrap || !img) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "fx-canvas";
+    wrap.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+
+    let particles = [];
+    let raf = null;
+    let mode = "idle";
+    let elapsed = 0;
+    let last = 0;
+    let burstTimer = null;
+
+    const resize = () => {
+      const r = wrap.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(r.width));
+      canvas.height = Math.max(1, Math.round(r.height));
+    };
+
+    const ready = () =>
+      img.complete && img.naturalWidth > 0 && img.style.display !== "none";
+
+    const mapping = () => {
+      const scale = Math.max(
+        canvas.width / img.naturalWidth,
+        canvas.height / img.naturalHeight
+      );
+      return {
+        scale,
+        offX: (img.naturalWidth * scale - canvas.width) / 2,
+        offY: (img.naturalHeight * scale - canvas.height) / 2,
+      };
+    };
+
+    const gridSpecs = () => {
+      const { scale, offX, offY } = mapping();
+      const cols = Math.ceil(canvas.width / SIZE);
+      const rows = Math.ceil(canvas.height / SIZE);
+      return { scale, offX, offY, cols, rows };
+    };
+
+    function buildDissolve() {
+      const { scale, offX, offY, cols, rows } = gridSpecs();
+      particles = [];
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (Math.random() < GAP_CHANCE) continue;
+          const tx = col * SIZE;
+          const ty = row * SIZE;
+          particles.push({
+            sx: (tx + offX) / scale,
+            sy: (ty + offY) / scale,
+            sw: SIZE / scale,
+            sh: SIZE / scale,
+            x: tx,
+            y: ty,
+            vx: (Math.random() - 0.35) * 90,
+            vy: -(50 + Math.random() * 130),
+            delay: Math.random() * DELAY_MAX,
+            t: 0,
+          });
+        }
+      }
+    }
+
+    function buildReassemble() {
+      const { scale, offX, offY, cols, rows } = gridSpecs();
+      particles = [];
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (Math.random() < GAP_CHANCE) continue;
+          const tx = col * SIZE;
+          const ty = row * SIZE;
+          particles.push({
+            sx: (tx + offX) / scale,
+            sy: (ty + offY) / scale,
+            sw: SIZE / scale,
+            sh: SIZE / scale,
+            ox: tx + (Math.random() - 0.5) * 110,
+            oy: ty + 50 + Math.random() * 90,
+            tx,
+            ty,
+            delay: Math.random() * DELAY_MAX,
+            t: 0,
+          });
+        }
+      }
+    }
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000) || 0.016;
+      last = now;
+      elapsed += dt;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let allDone = true;
+      for (const p of particles) {
+        let alpha = 0;
+        if (elapsed <= p.delay) {
+          allDone = false;
+          continue;
+        }
+        const t = elapsed - p.delay;
+        let x;
+        let y;
+        if (mode === "dissolve") {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          x = p.x;
+          y = p.y;
+          alpha = Math.max(0, 1 - t / LIFE);
+          if (alpha > 0) allDone = false;
+        } else {
+          const e = Math.min(1, t / 0.9);
+          const ease = 1 - Math.pow(1 - e, 3);
+          x = p.ox + (p.tx - p.ox) * ease;
+          y = p.oy + (p.ty - p.oy) * ease;
+          alpha = ease;
+          if (e < 1) allDone = false;
+        }
+        if (alpha <= 0) continue;
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, p.sx, p.sy, p.sw, p.sh, x, y, SIZE, SIZE);
+      }
+      ctx.globalAlpha = 1;
+
+      if (allDone) {
+        raf = null;
+        if (mode === "reassemble") {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          img.style.opacity = "1";
+          mode = "idle";
+        }
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function start(newMode) {
+      if (!ready()) return;
+      resize();
+      mode = newMode;
+      elapsed = 0;
+      last = performance.now();
+      if (newMode === "dissolve") {
+        buildDissolve();
+        img.style.opacity = "0";
+      } else {
+        buildReassemble();
+      }
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+
+    card.addEventListener("pointerenter", () => {
+      clearTimeout(burstTimer);
+      if (mode !== "dissolve") start("dissolve");
+    });
+    card.addEventListener("pointerleave", () => {
+      clearTimeout(burstTimer);
+      if (mode !== "reassemble") start("reassemble");
+    });
+
+    card.__fxBurst = () => {
+      clearTimeout(burstTimer);
+      start("dissolve");
+      burstTimer = setTimeout(() => start("reassemble"), 950);
+    };
+  }
+
+  return { attach, burst: (card) => card.__fxBurst?.() };
+})();
 
 loadConfig();
 renderProducts();
