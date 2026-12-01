@@ -258,168 +258,6 @@ $("chatForm").addEventListener("submit", (e) => {
   sendMessage(text);
 });
 
-function createDisintegrator(container, img, opts = {}) {
-  const SIZE = opts.size ?? 12;
-  const DELAY_MAX = 0.45;
-  const LIFE = 1.15;
-
-  const canvas = document.createElement("canvas");
-  canvas.className = "fx-canvas";
-  container.appendChild(canvas);
-  const ctx = canvas.getContext("2d");
-
-  let particles = [];
-  let raf = null;
-  let mode = "idle";
-  let elapsed = 0;
-  let last = 0;
-  let loop = false;
-  let nextTimer = null;
-
-  const resize = () => {
-    const r = container.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.round(r.width));
-    canvas.height = Math.max(1, Math.round(r.height));
-  };
-
-  const ready = () =>
-    img.complete && img.naturalWidth > 0 && img.style.display !== "none";
-
-  const mapping = () => {
-    const scale = Math.max(
-      canvas.width / img.naturalWidth,
-      canvas.height / img.naturalHeight
-    );
-    return {
-      scale,
-      offX: (img.naturalWidth * scale - canvas.width) / 2,
-      offY: (img.naturalHeight * scale - canvas.height) / 2,
-    };
-  };
-
-  function build(dissolving) {
-    const { scale, offX, offY } = mapping();
-    const cols = Math.ceil(canvas.width / SIZE);
-    const rows = Math.ceil(canvas.height / SIZE);
-    particles = [];
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        if (Math.random() < 0.06) continue;
-        const tx = col * SIZE;
-        const ty = row * SIZE;
-        const base = {
-          sx: (tx + offX) / scale,
-          sy: (ty + offY) / scale,
-          sw: SIZE / scale,
-          sh: SIZE / scale,
-          delay: Math.random() * DELAY_MAX,
-        };
-        if (dissolving) {
-          particles.push({
-            ...base,
-            x: tx,
-            y: ty,
-            vx: (Math.random() - 0.35) * 90,
-            vy: -(50 + Math.random() * 130),
-          });
-        } else {
-          particles.push({
-            ...base,
-            ox: tx + (Math.random() - 0.5) * 120,
-            oy: ty + 60 + Math.random() * 100,
-            tx,
-            ty,
-          });
-        }
-      }
-    }
-  }
-
-  function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000) || 0.016;
-    last = now;
-    elapsed += dt;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    let allDone = true;
-    for (const p of particles) {
-      if (elapsed <= p.delay) {
-        allDone = false;
-        continue;
-      }
-      const t = elapsed - p.delay;
-      let alpha = 0;
-      let x;
-      let y;
-      let still = true;
-      if (mode === "dissolve") {
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        x = p.x;
-        y = p.y;
-        alpha = Math.max(0, 1 - t / LIFE);
-        still = alpha > 0;
-      } else {
-        const e = Math.min(1, t / 0.9);
-        const ease = 1 - Math.pow(1 - e, 3);
-        x = p.ox + (p.tx - p.ox) * ease;
-        y = p.oy + (p.ty - p.oy) * ease;
-        alpha = ease;
-        still = e < 1;
-      }
-      if (still) allDone = false;
-      if (alpha <= 0) continue;
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(img, p.sx, p.sy, p.sw, p.sh, x, y, SIZE, SIZE);
-    }
-    ctx.globalAlpha = 1;
-
-    if (allDone) {
-      raf = null;
-      if (mode === "dissolve") {
-        nextTimer = setTimeout(() => run("reassemble"), 550);
-      } else {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        img.style.opacity = "1";
-        mode = "idle";
-        if (loop) nextTimer = setTimeout(() => run("dissolve"), 900);
-      }
-      return;
-    }
-    raf = requestAnimationFrame(frame);
-  }
-
-  function run(newMode) {
-    if (!ready()) return;
-    clearTimeout(nextTimer);
-    resize();
-    mode = newMode;
-    elapsed = 0;
-    last = performance.now();
-    if (newMode === "dissolve") {
-      build(true);
-      img.style.opacity = "0";
-    } else {
-      build(false);
-    }
-    if (!raf) raf = requestAnimationFrame(frame);
-  }
-
-  return {
-    cycle() {
-      loop = false;
-      run("dissolve");
-    },
-    startLoop() {
-      loop = true;
-      if (mode === "idle") run("dissolve");
-    },
-    stopLoop() {
-      loop = false;
-    },
-  };
-}
-
 const slides = Array.from(document.querySelectorAll("#carousel .slide"));
 const dotsWrap = $("carDots");
 const carousel = $("carousel");
@@ -441,7 +279,6 @@ function goTo(i, manual = false) {
   current = (i + slides.length) % slides.length;
   slides.forEach((s, idx) => s.classList.toggle("active", idx === current));
   dots.forEach((d, idx) => d.classList.toggle("active", idx === current));
-  if (slides[current].dataset.slide === "2") particleBanner?.cycle();
   if (manual) restartAuto();
 }
 
@@ -461,14 +298,214 @@ document.addEventListener("visibilitychange", () => {
   else restartAuto();
 });
 
-let particleBanner = null;
-const stage = $("particleStage");
-const shoeImg = $("particleShoe");
-if (stage && shoeImg && !REDUCED_MOTION) {
-  particleBanner = createDisintegrator(stage, shoeImg, { size: 12 });
-  stage.closest(".slide").addEventListener("pointerenter", () => particleBanner.startLoop());
-  stage.closest(".slide").addEventListener("pointerleave", () => particleBanner.stopLoop());
-  shoeImg.addEventListener("load", () => {}, { once: true });
+function createParticleShoe(stage) {
+  const canvas = document.createElement("canvas");
+  stage.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const TAU = Math.PI * 2;
+
+  const mouse = { x: -9999, y: -9999, active: false };
+  const R = 85;
+  const R2 = R * R;
+
+  let particles = [];
+  let buckets = [];
+  let raf = null;
+  let last = performance.now();
+  let width = 0;
+  let height = 0;
+
+  const SHOE_PATH = new Path2D(
+    "M 15 74 Q 15 80 22 80 L 178 80 Q 185 80 185 74 L 185 48 Q 184 38 170 34 Q 152 30 138 26 Q 122 22 108 34 Q 80 42 50 56 Q 25 62 15 68 Z"
+  );
+
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    width = r.width;
+    height = r.height;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  function build() {
+    const off = document.createElement("canvas");
+    off.width = width;
+    off.height = height;
+    const c = off.getContext("2d");
+
+    const s = Math.min((width * 0.88) / 200, (height * 0.8) / 100);
+    c.save();
+    c.translate((width - 200 * s) / 2, (height - 100 * s) / 2 + height * 0.06);
+    c.scale(s, s);
+
+    c.fillStyle = "#ffffff";
+    c.fill(SHOE_PATH);
+
+    c.save();
+    c.clip(SHOE_PATH);
+    c.fillStyle = "#ff0000";
+    c.fillRect(10, 69, 180, 14);
+    c.strokeStyle = "#00ff00";
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(56, 64);
+    c.lineTo(134, 40);
+    c.stroke();
+    c.strokeStyle = "#0000ff";
+    c.lineWidth = 2.4;
+    for (let i = 0; i < 5; i++) {
+      c.beginPath();
+      c.moveTo(94 + i * 9.5, 29 + i * 3.6);
+      c.lineTo(110 + i * 9.5, 39 + i * 3.6);
+      c.stroke();
+    }
+    c.restore();
+    c.restore();
+
+    const data = c.getImageData(0, 0, width, height).data;
+    const SP = Math.max(4, Math.round(Math.sqrt((width * height * 0.45) / 2600)));
+
+    const bucketMap = new Map();
+    particles = [];
+
+    for (let y = 0; y < height; y += SP) {
+      for (let x = 0; x < width; x += SP) {
+        const i = (y * width + x) * 4 + 3 - 1;
+        const r = data[i - 3];
+        const g = data[i - 2];
+        const b = data[i - 1];
+        if (r + g + b < 220) continue;
+
+        let key;
+        let color;
+        let radius;
+        if (r > 200 && g < 80) {
+          key = "sole";
+          color = "rgba(240, 240, 248, 0.8)";
+          radius = 1.5;
+        } else if (g > 200 && r < 80) {
+          key = "stripe";
+          color = "#ccff00";
+          radius = 2.3;
+        } else if (b > 200) {
+          key = "lace";
+          color = "rgba(255, 255, 255, 0.95)";
+          radius = 1.3;
+        } else {
+          const hue = Math.round(258 - (x / width) * 150 / 25) * 25;
+          key = "hue" + hue;
+          color = "hsl(" + hue + ", 90%, 64%)";
+          radius = 1.7;
+        }
+
+        const p = {
+          hx: x + (Math.random() - 0.5) * SP * 0.8,
+          hy: y + (Math.random() - 0.5) * SP * 0.8,
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          phase: Math.random() * TAU,
+          radius,
+          key,
+          color,
+        };
+        p.x = p.hx;
+        p.y = p.hy;
+        particles.push(p);
+        let list = bucketMap.get(p.key);
+        if (!list) {
+          list = [];
+          bucketMap.set(p.key, list);
+        }
+        list.push(p);
+      }
+    }
+    buckets = Array.from(bucketMap.values());
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000) || 0.016;
+    last = now;
+    const time = now / 1000;
+
+    if (!stage.offsetParent) return;
+
+    ctx.clearRect(0, 0, width, height);
+
+    for (const p of particles) {
+      const bx = p.hx + Math.sin(time * 1.4 + p.phase) * 1.6;
+      const by = p.hy + Math.cos(time * 1.1 + p.phase * 1.7) * 1.6;
+
+      p.vx += (bx - p.x) * 0.03;
+      p.vy += (by - p.y) * 0.03;
+
+      if (mouse.active) {
+        const dx = p.x - mouse.x;
+        const dy = p.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > 0.01) {
+          const d = Math.sqrt(d2);
+          const f = ((R - d) / R) * 2.2;
+          p.vx += (dx / d) * f;
+          p.vy += (dy / d) * f;
+        }
+      }
+
+      p.vx *= 0.9;
+      p.vy *= 0.9;
+      p.x += p.vx * dt * 60;
+      p.y += p.vy * dt * 60;
+    }
+
+    for (const list of buckets) {
+      ctx.fillStyle = list[0].color;
+      ctx.beginPath();
+      for (const p of list) {
+        const r = p.radius;
+        ctx.moveTo(p.x + r, p.y);
+        ctx.arc(p.x, p.y, r, 0, TAU);
+      }
+      ctx.fill();
+    }
+  }
+
+  stage.addEventListener("pointermove", (e) => {
+    const r = stage.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+    mouse.active = true;
+  });
+  stage.addEventListener("pointerleave", () => {
+    mouse.active = false;
+    mouse.x = -9999;
+    mouse.y = -9999;
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 200);
+  });
+
+  resize();
+  raf = requestAnimationFrame(frame);
+}
+
+const particleStage = $("particleStage");
+if (particleStage && !REDUCED_MOTION) {
+  const slide3 = document.querySelector('.slide[data-slide="2"]');
+  const shoe = createParticleShoe(particleStage);
+  const startWhenVisible = () => { if (slide3.classList.contains("active")) shoe.resize(); };
+  slide3.addEventListener("transitionend", startWhenVisible);
+  window.addEventListener("load", startWhenVisible);
 }
 
 loadConfig();
