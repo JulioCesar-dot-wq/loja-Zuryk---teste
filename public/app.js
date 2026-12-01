@@ -1,74 +1,72 @@
-const PRODUCTS = [
-  {
-    id: "volt-runner",
-    name: "Volt Runner",
-    tag: "Running",
-    desc: "Amortecimento de alta resposta para o seu próximo recorde.",
-    price: 499,
-    img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=900&auto=format&fit=crop",
-    sizes: [38, 39, 40, 41, 42, 43],
-  },
-  {
-    id: "street-one",
-    name: "Street One",
-    tag: "Casual",
-    desc: "O clássico urbano que combina com tudo, do escritório à rua.",
-    price: 379,
-    img: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?q=80&w=900&auto=format&fit=crop",
-    sizes: [37, 38, 39, 40, 41, 42],
-  },
-  {
-    id: "court-classic",
-    name: "Court Classic",
-    tag: "Retrô",
-    desc: "Vibe de quadra anos 90 com couro premium.",
-    price: 449,
-    img: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?q=80&w=900&auto=format&fit=crop",
-    sizes: [38, 39, 40, 41, 42, 43],
-  },
-  {
-    id: "air-flex",
-    name: "Air Flex",
-    tag: "Dia a dia",
-    desc: "Leveza extrema para caminhadas e rotina corrida.",
-    price: 329,
-    img: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=900&auto=format&fit=crop",
-    sizes: [36, 37, 38, 39, 40, 41],
-  },
-  {
-    id: "hyper-dunk",
-    name: "Hyper Dunk",
-    tag: "Basquete",
-    desc: "Tração agressiva e cano alto para dominar a pintura.",
-    price: 599,
-    img: "https://images.unsplash.com/photo-1552346154-21d32810aba3?q=80&w=900&auto=format&fit=crop",
-    sizes: [40, 41, 42, 43, 44],
-  },
-  {
-    id: "trail-rock",
-    name: "Trail Rock",
-    tag: "Trilha",
-    desc: "Solado cravado pra qualquer terreno, chuva ou poeira.",
-    price: 549,
-    img: "https://images.unsplash.com/photo-1595341888016-a392ef81b7de?q=80&w=900&auto=format&fit=crop",
-    sizes: [39, 40, 41, 42, 43, 44],
-  },
+const IMG = (id, w = 900) =>
+  `https://images.unsplash.com/photo-${id}?q=80&w=${w}&auto=format&fit=crop`;
+
+const SIZES = [38, 39, 40, 41, 42, 43, 44];
+
+const PRODUCTS_READY = [
+  { id: "air-one", name: "ZURYK Air One", desc: "Conforto para o dia inteiro, com visual limpo.", price: 219, oldPrice: 259, featured: true, brinde: true, photos: ["1542291026-7eec264c27ff", "1552346154-21d32810aba3", "1560769629-975ec94e6a86"] },
+  { id: "runner-lite", name: "ZURYK Runner Lite", desc: "Leve e respirável para o ritmo do dia a dia.", price: 189, photos: ["1600185365483-26d7a4cc7519", "1595950653106-6c9ebd614d3a", "1608231387042-66d1773070a5"] },
+  { id: "street-prime", name: "ZURYK Street Prime", desc: "O streetwear que transforma qualquer look.", price: 249, oldPrice: 289, offer: "Leve 2 pares por R$ 449", featured: true, brinde: true, photos: ["1595341888016-a392ef81b7de", "1552346154-21d32810aba3", "1542291026-7eec264c27ff"] },
+  { id: "court-classic", name: "ZURYK Court Classic", desc: "Estilo retrô de quadra com couro premium.", price: 199, photos: ["1608231387042-66d1773070a5", "1560769629-975ec94e6a86", "1595950653106-6c9ebd614d3a"] },
+  { id: "wave-flex", name: "ZURYK Wave Flex", desc: "Flexibilidade total em cada passo.", price: 209, photos: ["1595950653106-6c9ebd614d3a", "1542291026-7eec264c27ff", "1600185365483-26d7a4cc7519"] },
+  { id: "urban-walk", name: "ZURYK Urban Walk", desc: "Perfeito para caminhadas e rolês urbanos.", price: 179, photos: ["1560769629-975ec94e6a86", "1608231387042-66d1773070a5", "1552346154-21d32810aba3"] },
+  { id: "court-prime", name: "ZURYK Court Prime", desc: "Acabamento premium para o look elegante.", price: 239, oldPrice: 279, brinde: true, photos: ["1552346154-21d32810aba3", "1595341888016-a392ef81b7de", "1542291026-7eec264c27ff"] },
+  { id: "cloud-step", name: "ZURYK Cloud Step", desc: "Espuma macia que parece andar nas nuvens.", price: 229, photos: ["1600185365483-26d7a4cc7519", "1595950653106-6c9ebd614d3a", "1595341888016-a392ef81b7de"] },
 ];
+
+const PRODUCTS_ORDER = [
+  { id: "air-maxx", name: "ZURYK Air Maxx", desc: "Encomende no seu estilo e na sua numeração.", price: 299, prazo: "12 a 18 dias", featured: true, photos: ["1542291026-7eec264c27ff", "1600185365483-26d7a4cc7519", "1595341888016-a392ef81b7de"] },
+  { id: "runner-pro", name: "ZURYK Runner Pro", desc: "Performance de corrida sob encomenda.", price: 279, prazo: "10 a 15 dias", photos: ["1595950653106-6c9ebd614d3a", "1608231387042-66d1773070a5", "1560769629-975ec94e6a86"] },
+  { id: "street-deluxe", name: "ZURYK Street Deluxe", desc: "Edição caprichada para quem quer destaque.", price: 319, oldPrice: 359, prazo: "15 a 20 dias", brinde: true, photos: ["1595341888016-a392ef81b7de", "1552346154-21d32810aba3", "1542291026-7eec264c27ff"] },
+  { id: "court-elite", name: "ZURYK Court Elite", desc: "Clássico de quadra na versão exclusiva.", price: 289, prazo: "10 a 15 dias", photos: ["1608231387042-66d1773070a5", "1595950653106-6c9ebd614d3a", "1600185365483-26d7a4cc7519"] },
+  { id: "trail-master", name: "ZURYK Trail Master", desc: "Aventura e trilha com aderência total.", price: 329, prazo: "15 a 22 dias", photos: ["1600185365483-26d7a4cc7519", "1595341888016-a392ef81b7de", "1552346154-21d32810aba3"] },
+  { id: "air-exclusive", name: "ZURYK Air Exclusive", desc: "O topo da linha ZURYK, feito para você.", price: 359, prazo: "20 a 25 dias", brinde: true, featured: true, photos: ["1542291026-7eec264c27ff", "1560769629-975ec94e6a86", "1595950653106-6c9ebd614d3a"] },
+];
+
+const BAIRROS = [
+  "Centro", "Bom Jesus", "Bacuri", "São Benedito", "Ipase", "Vila Ipiranga",
+  "Retiro", "Santa Luzia", "Vila Redenção", "Jardim das Oliveiras",
+  "Parque do Ipem", "Vila Nova", "Santo Antônio", "Vila Mangueiral",
+  "Altamira", "Fátima", "Vila Esperança", "Dom Orione",
+  "Parque Alvorada", "Vila São Francisco", "Sol Nascente", "Outro",
+];
+
+const POLICIES = {
+  trocas: "TROCAS\n\n• Primeiro: fale com seu vendedor pelo WhatsApp em até 7 dias após receber.\n• O par deve estar sem sinais de uso, com caixa e nota.\n• Defeito de fabricação: garantia de 90 dias cobre a troca sem custo.\n• Troca por tamanho: sujeito à disponibilidade de estoque.",
+  garantia: "GARANTIA DE QUALIDADE\n\n• Todo par ZURYK tem 90 dias de garantia contra defeitos de fabricação.\n• Cada par passa por inspeção par a par antes da entrega.\n• A garantia não cobre desgaste natural de uso ou mau uso do produto.",
+  entrega: "ENTREGA GRÁTIS\n\n• A entrega é 100% gratuita para QUALQUER pedido em Imperatriz - MA.\n• Pronta entrega: envio no mesmo dia (dentro do horário de atendimento).\n• Sob encomenda: entrega assim que o par chegar, dentro do prazo informado no cartão.",
+  conservacao: "GUIA DE CONSERVAÇÃO\n\n• Limpe com pano levemente umedecido; evite mergulhar o tênis na água.\n• Deixe secar à sombra, nunca no sol direto ou próximo a fontes de calor.\n• Use o par alternadamente: tênis também precisa de \"descanso\".\n• Guarde em local seco, preferencialmente na própria caixa.",
+};
+
+const SELLERS = ["Júlio César", "Daniel"];
+const ADMIN_PASS = "zuryk123";
+const PAGE_SIZE = 6;
 
 const BRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const $ = (id) => document.getElementById(id);
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let cart = [];
-let storeConfig = { storeName: "Zuryk", whatsappNumber: "5511999999999" };
+let storeConfig = { storeName: "ZURYK", whatsappNumber: "5511999999999" };
 
-const grid = $("productGrid");
-const cartDrawer = $("cartDrawer");
-const overlay = $("overlay");
-const chatPanel = $("chatPanel");
 const chatMessages = $("chatMessages");
-
 let chatHistory = [];
+
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) { localStorage.setItem(key, JSON.stringify(value)); },
+};
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2600);
+}
 
 async function loadConfig() {
   try {
@@ -77,62 +75,154 @@ async function loadConfig() {
   } catch {
     /* usa placeholders */
   }
+  const wa = `https://wa.me/${storeConfig.whatsappNumber}?text=${encodeURIComponent(
+    "Olá! Quero falar com um vendedor da ZURYK. 👟"
+  )}`;
+  $("waFloat").href = wa;
+  $("heroWaBtn").href = wa;
+  $("footerWaBtn").href = wa;
 }
 
-function renderProducts() {
-  grid.innerHTML = "";
-  for (const p of PRODUCTS) {
-    const card = document.createElement("article");
-    card.className = "card";
-    card.innerHTML = `
-      <div class="card-img">
-        <img src="${p.img}" alt="Tênis ${p.name}" loading="lazy" onerror="this.style.display='none'" />
-        <span class="card-tag">${p.tag}</span>
+/* ===== Vitrines ===== */
+
+const visible = { pronta: PAGE_SIZE, encomenda: PAGE_SIZE };
+
+function productCard(p, kind) {
+  const card = document.createElement("article");
+  card.className = "card";
+  const badges = [
+    p.featured ? `<span class="badge-mini gold">Destaque</span>` : "",
+    `<span class="badge-mini">${p.photos.length} foto${p.photos.length > 1 ? "s" : ""}</span>`,
+    `<span class="badge-mini">🚚 Entrega Grátis</span>`,
+    p.brinde ? `<span class="badge-mini gift">🎁 Brinde</span>` : "",
+  ].join("");
+  const photos = p.brinde ? [...p.photos, p.photos[0]] : p.photos;
+  card.innerHTML = `
+    <div class="card-img" data-gallery="${p.id}">
+      <img src="${IMG(p.photos[0])}" alt="Tênis ${p.name}" loading="lazy" onerror="this.style.opacity='0.25'" />
+      <div class="card-badges">${badges}</div>
+    </div>
+    <div class="card-body">
+      <span class="card-type ${kind === "pronta" ? "pronta" : "encomenda"}">
+        ${kind === "pronta" ? "Pronta Entrega • Imperatriz" : "Sob Encomenda"}
+      </span>
+      ${p.prazo ? `<span class="card-prazo">⏱ Prazo médio: ${p.prazo}</span>` : ""}
+      <h3>${p.name}</h3>
+      <p class="card-desc">${p.desc}</p>
+      <div class="card-price-row">
+        <span class="card-price">${BRL(p.price)}</span>
+        ${p.oldPrice ? `<span class="card-old">${BRL(p.oldPrice)}</span>` : ""}
       </div>
-      <div class="card-body">
-        <h3>${p.name}</h3>
-        <p class="card-desc">${p.desc}</p>
-        <div class="size-row">${p.sizes.map((s) => `<button class="size-pill" data-size="${s}">${s}</button>`).join("")}</div>
-        <div class="card-foot">
-          <span class="card-price">${BRL(p.price)}</span>
-          <button class="choose-btn">Escolher</button>
-        </div>
-      </div>`;
+      ${p.offer ? `<span class="card-offer">✦ ${p.offer}</span>` : ""}
+      <div class="size-row">${SIZES.map((s) => `<button class="size-pill" data-size="${s}">${s}</button>`).join("")}</div>
+      <div class="card-foot">
+        <button class="add-btn">${kind === "pronta" ? "Adicionar à sacola" : "Encomendar"}</button>
+      </div>
+    </div>`;
 
-    let selectedSize = null;
-    card.querySelectorAll(".size-pill").forEach((pill) =>
-      pill.addEventListener("click", () => {
-        card.querySelectorAll(".size-pill").forEach((x) => x.classList.remove("sel"));
-        pill.classList.add("sel");
-        selectedSize = Number(pill.dataset.size);
-      })
-    );
+  card._photos = photos.map((id) => ({ id, brinde: p.brinde }));
+  card._product = p;
 
-    const btn = card.querySelector(".choose-btn");
-    btn.addEventListener("click", () => {
-      if (!selectedSize) {
-        card.querySelector(".size-row").animate(
-          [{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }],
-          { duration: 250 }
-        );
-        return;
-      }
-      addToCart(p, selectedSize, btn);
-    });
-    grid.appendChild(card);
+  let selectedSize = null;
+  card.querySelectorAll(".size-pill").forEach((pill) =>
+    pill.addEventListener("click", () => {
+      card.querySelectorAll(".size-pill").forEach((x) => x.classList.remove("sel"));
+      pill.classList.add("sel");
+      selectedSize = Number(pill.dataset.size);
+    })
+  );
+
+  card.querySelector(".card-img").addEventListener("click", () =>
+    openLightbox(card._photos)
+  );
+
+  const btn = card.querySelector(".add-btn");
+  btn.addEventListener("click", () => {
+    if (!selectedSize) {
+      card.querySelector(".size-row").animate(
+        [{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }],
+        { duration: 250 }
+      );
+      showToast("Escolha a numeração antes de continuar 👟");
+      return;
+    }
+    if (kind === "pronta") {
+      addToCart(p, selectedSize, "pronta", btn);
+    } else {
+      openOrderModal(p, selectedSize, btn);
+    }
+  });
+
+  return card;
+}
+
+function renderVitrine(kind) {
+  const gridEl = $(kind === "pronta" ? "gridPronta" : "gridEncomenda");
+  const moreBtn = $(kind === "pronta" ? "morePronta" : "moreEncomenda");
+  const list = kind === "pronta" ? PRODUCTS_READY : PRODUCTS_ORDER;
+  gridEl.innerHTML = "";
+  list.slice(0, visible[kind]).forEach((p) => gridEl.appendChild(productCard(p, kind)));
+  const remaining = list.length - visible[kind];
+  if (remaining > 0) {
+    moreBtn.hidden = false;
+    moreBtn.textContent = `Ver mais (faltam ${remaining})`;
+  } else {
+    moreBtn.hidden = true;
   }
 }
 
-function addToCart(product, size, btn) {
-  const existing = cart.find((i) => i.id === product.id && i.size === size);
+$("morePronta").addEventListener("click", () => {
+  visible.pronta += PAGE_SIZE;
+  renderVitrine("pronta");
+});
+$("moreEncomenda").addEventListener("click", () => {
+  visible.encomenda += PAGE_SIZE;
+  renderVitrine("encomenda");
+});
+
+/* ===== Modal de encomenda ===== */
+
+let pendingOrder = null;
+
+function openOrderModal(product, size, btn) {
+  pendingOrder = { product, size, btn };
+  $("orderModalInfo").textContent = `${product.name} • tamanho ${size} • ${BRL(product.price)} • prazo médio: ${product.prazo}`;
+  $("orderModal").classList.add("open");
+}
+function closeOrderModal() {
+  $("orderModal").classList.remove("open");
+  pendingOrder = null;
+}
+$("optSinal").addEventListener("click", () => {
+  if (pendingOrder) addToCart(pendingOrder.product, pendingOrder.size, "sinal", pendingOrder.btn);
+  closeOrderModal();
+});
+$("optEspera").addEventListener("click", () => {
+  if (pendingOrder) addToCart(pendingOrder.product, pendingOrder.size, "espera", pendingOrder.btn);
+  closeOrderModal();
+});
+$("optCancel").addEventListener("click", closeOrderModal);
+
+/* ===== Sacola e checkout ===== */
+
+const MODE_LABEL = {
+  pronta: { text: "Pronta Entrega", cls: "pronta" },
+  sinal: { text: "Encomenda • Sinal 40%", cls: "sinal" },
+  espera: { text: "Lista de espera", cls: "espera" },
+};
+
+function addToCart(product, size, mode, btn) {
+  const existing = cart.find((i) => i.id === product.id && i.size === size && i.mode === mode);
   if (existing) existing.qty += 1;
-  else cart.push({ id: product.id, name: product.name, price: product.price, size, qty: 1 });
+  else cart.push({ id: product.id, name: product.name, price: product.price, size, mode, qty: 1 });
   renderCart();
+  showToast("Adicionado à sacola 🛍️");
   if (btn) {
+    const original = btn.textContent;
     btn.textContent = "Adicionado ✓";
     btn.classList.add("added");
     setTimeout(() => {
-      btn.textContent = "Escolher";
+      btn.textContent = original;
       btn.classList.remove("added");
     }, 1200);
   }
@@ -142,15 +232,17 @@ function renderCart() {
   const items = $("cartItems");
   items.innerHTML = "";
   if (cart.length === 0) {
-    items.innerHTML = `<p class="cart-empty">Sua sacola está vazia.<br />Escolha um par no catálogo 👟</p>`;
+    items.innerHTML = `<p class="cart-empty">Sua sacola está vazia.<br />Escolha um par na vitrine 👟</p>`;
   } else {
     cart.forEach((item, idx) => {
+      const m = MODE_LABEL[item.mode];
       const row = document.createElement("div");
       row.className = "cart-item";
       row.innerHTML = `
         <div>
           <div class="cart-item-name">${item.name} × ${item.qty}</div>
-          <div class="cart-item-size">Tam. ${item.size} · ${BRL(item.price * item.qty)}</div>
+          <span class="cart-item-mode ${m.cls}">${m.text}</span>
+          <div class="cart-item-sub">Tam. ${item.size} · ${BRL(item.price * item.qty)}</div>
         </div>
         <button class="cart-item-remove" aria-label="Remover">🗑</button>`;
       row.querySelector(".cart-item-remove").addEventListener("click", () => {
@@ -160,10 +252,40 @@ function renderCart() {
       items.appendChild(row);
     });
   }
-  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-  $("cartTotal").textContent = BRL(total);
-  $("cartCount").textContent = cart.reduce((sum, i) => sum + i.qty, 0);
+  $("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+  renderOrderSummary();
 }
+
+function renderOrderSummary() {
+  const box = $("orderSummary");
+  if (cart.length === 0) {
+    box.innerHTML = `<div class="sum-row sum-free"><span>Entrega grátis: incluso</span></div>`;
+    return;
+  }
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const sinalBase = cart.filter((i) => i.mode === "sinal").reduce((s, i) => s + i.price * i.qty, 0);
+  const sinal = Math.round(sinalBase * 0.4 * 100) / 100;
+  const restante = total - sinal;
+  const waiting = cart.filter((i) => i.mode === "espera").length;
+  box.innerHTML = `
+    <div class="sum-row"><span>Valor total</span><strong>${BRL(total)}</strong></div>
+    ${sinalBase > 0 ? `<div class="sum-row sum-gold"><span>Sinal de 40% agora (encomenda)</span><span>${BRL(sinal)}</span></div>` : ""}
+    ${sinalBase > 0 ? `<div class="sum-row"><span>Restante de 60% na entrega</span><span>${BRL(restante)}</span></div>` : ""}
+    ${waiting > 0 ? `<div class="sum-row sum-wait"><span>Lista de espera</span><span>${waiting} par(es) • sem prioridade</span></div>` : ""}
+    <div class="sum-row sum-free"><span>Entrega grátis: incluso</span></div>
+  `;
+}
+
+function nextSeller() {
+  const mode = document.querySelector('input[name="seller"]:checked').value;
+  if (mode !== "auto") return mode;
+  const idx = store.get("zuryk_seller_idx", 0);
+  store.set("zuryk_seller_idx", (idx + 1) % SELLERS.length);
+  return SELLERS[idx];
+}
+
+const cartDrawer = $("cartDrawer");
+const overlay = $("overlay");
 
 function openCart() {
   cartDrawer.classList.add("open");
@@ -176,23 +298,249 @@ function closeCart() {
   cartDrawer.setAttribute("aria-hidden", "true");
 }
 
-function checkout() {
-  if (cart.length === 0) return;
-  const lines = cart.map(
-    (i) => `• ${i.qty}x ${i.name} — tam ${i.size} — ${BRL(i.price * i.qty)}`
-  );
-  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const text = encodeURIComponent(
-    `Olá! Quero finalizar meu pedido na ${storeConfig.storeName}:\n\n${lines.join("\n")}\n\nTotal: ${BRL(total)}\n\nAguardo o contato para o pagamento. 🚀`
-  );
-  window.open(`https://wa.me/${storeConfig.whatsappNumber}?text=${text}`, "_blank");
+$("checkoutForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (cart.length === 0) {
+    showToast("Sua sacola está vazia 👟");
+    return;
+  }
+  const nome = $("custName").value.trim();
+  const bairro = $("custBairro").value;
+  let ok = true;
+  $("custName").classList.toggle("erro", !nome);
+  $("custBairro").classList.toggle("erro", !bairro);
+  if (!nome) { showToast("Preencha seu nome para finalizar ✍️"); ok = false; }
+  if (!bairro) { showToast("Selecione seu bairro em Imperatriz 📍"); ok = false; }
+  if (!ok) return;
+
+  const rua = $("custRua").value.trim();
+  const ref = $("custRef").value.trim();
+  const pay = $("custPay").value;
+  const seller = nextSeller();
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const sinalBase = cart.filter((i) => i.mode === "sinal").reduce((s, i) => s + i.price * i.qty, 0);
+  const sinal = Math.round(sinalBase * 0.4 * 100) / 100;
+  const restante = total - sinal;
+
+  const lines = cart.map((i) => `• ${i.qty}x ${i.name} — tam ${i.size} — ${BRL(i.price * i.qty)} (${MODE_LABEL[i.mode].text})`);
+  const msg = [
+    `Olá, ${seller}! Sou ${nome} (${bairro} — Imperatriz/MA).`,
+    "",
+    "Meu pedido na ZURYK:",
+    ...lines,
+    "",
+    `*Total: ${BRL(total)}*`,
+    sinalBase > 0 ? `Sinal de 40% agora: ${BRL(sinal)}` : "",
+    sinalBase > 0 ? `Restante de 60% na entrega: ${BRL(restante)}` : "",
+    `Endereço: ${rua || "(informar na conversa)"}${ref ? ` — ref.: ${ref}` : ""} • ${bairro}`,
+    `Pagamento: ${pay}`,
+    "Entrega grátis: incluso 🚚",
+  ].filter((l) => l !== "").join("\n");
+
+  const pedidos = store.get("zuryk_pedidos", []);
+  pedidos.unshift({
+    data: new Date().toLocaleString("pt-BR"),
+    nome, bairro, seller, total,
+    itens: cart.map((i) => `${i.qty}x ${i.name} tam ${i.size}`).join("; "),
+  });
+  store.set("zuryk_pedidos", pedidos.slice(0, 50));
+
+  window.open(`https://wa.me/${storeConfig.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+  showToast("Pedido enviado! Converse com o vendedor no WhatsApp 💬");
+});
+
+/* ===== Lightbox ===== */
+
+let lbPhotos = [];
+let lbIndex = 0;
+
+function openLightbox(photos) {
+  lbPhotos = photos;
+  lbIndex = 0;
+  renderLightbox();
+  $("lightbox").classList.add("open");
+  $("lightbox").setAttribute("aria-hidden", "false");
 }
+function closeLightbox() {
+  $("lightbox").classList.remove("open");
+  $("lightbox").setAttribute("aria-hidden", "true");
+}
+function renderLightbox() {
+  const photo = lbPhotos[lbIndex];
+  const img = $("lightboxImg");
+  img.src = IMG(photo.id, 1400);
+  $("lightboxBrinde").style.display = photo.brinde && lbIndex === lbPhotos.length - 1 ? "inline-block" : "none";
+  $("lightboxCount").textContent = `${lbIndex + 1} de ${lbPhotos.length}`;
+  const thumbs = $("lightboxThumbs");
+  thumbs.innerHTML = "";
+  lbPhotos.forEach((p, i) => {
+    const t = document.createElement("img");
+    t.src = IMG(p.id, 200);
+    t.alt = `Miniatura ${i + 1}`;
+    if (i === lbIndex) t.classList.add("sel");
+    t.addEventListener("click", () => { lbIndex = i; renderLightbox(); });
+    thumbs.appendChild(t);
+  });
+}
+$("lightboxPrev").addEventListener("click", () => { lbIndex = (lbIndex - 1 + lbPhotos.length) % lbPhotos.length; renderLightbox(); });
+$("lightboxNext").addEventListener("click", () => { lbIndex = (lbIndex + 1) % lbPhotos.length; renderLightbox(); });
+$("lightboxClose").addEventListener("click", closeLightbox);
+$("lightbox").addEventListener("click", (e) => { if (e.target === $("lightbox")) closeLightbox(); });
+document.addEventListener("keydown", (e) => {
+  if ($("lightbox").classList.contains("open")) {
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") $("lightboxPrev").click();
+    if (e.key === "ArrowRight") $("lightboxNext").click();
+  }
+});
+let touchX = null;
+$("lightbox").addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+$("lightbox").addEventListener("touchend", (e) => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 40) (dx < 0 ? $("lightboxNext") : $("lightboxPrev")).click();
+  touchX = null;
+}, { passive: true });
+
+/* ===== Comentários ===== */
+
+const SEED_REVIEWS = [
+  { nome: "Mariana S.", bairro: "Centro", nota: 5, texto: "Chegou super rápido e o tênis é lindo! Acabamento impecável, dá pra ver o cuidado.", data: "há 2 dias" },
+  { nome: "Rodrigo T.", bairro: "Bom Jesus", nota: 4, texto: "Ótimo atendimento, entrega grátis mesmo. Recomendo!", data: "há 5 dias" },
+  { nome: "Camila R.", bairro: "Bacuri", nota: 5, texto: "Pedi sob encomenda com o sinal e veio no prazo certinho. Vou comprar de novo!", data: "há 1 semana" },
+];
+
+let reviews = store.get("zuryk_reviews", []);
+if (reviews.length === 0) reviews = [...SEED_REVIEWS];
+let reviewStars = 5;
+
+document.querySelectorAll("#starsInput button").forEach((b) =>
+  b.addEventListener("click", () => {
+    reviewStars = Number(b.dataset.star);
+    document.querySelectorAll("#starsInput button").forEach((x) => x.classList.remove("sel"));
+    b.classList.add("sel");
+  })
+);
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderReviews() {
+  const list = $("reviewList");
+  list.innerHTML = "";
+  reviews.forEach((r) => {
+    const card = document.createElement("div");
+    card.className = "review-card";
+    card.innerHTML = `
+      <div class="review-head">
+        <strong>${escapeHtml(r.nome)}</strong>
+        <small>${escapeHtml(r.bairro)} • ${escapeHtml(r.data || "")}</small>
+      </div>
+      <div class="review-stars">${"★".repeat(r.nota)}${"☆".repeat(5 - r.nota)}</div>
+      <p>${escapeHtml(r.texto)}</p>`;
+    list.appendChild(card);
+  });
+}
+
+$("reviewForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nome = $("reviewName").value.trim();
+  const bairro = $("reviewBairro").value;
+  const texto = $("reviewText").value.trim();
+  if (!nome || !bairro || !texto) {
+    showToast("Preencha nome, bairro e comentário ✍️");
+    return;
+  }
+  reviews.unshift({ nome, bairro, nota: reviewStars, texto, data: "agora mesmo" });
+  store.set("zuryk_reviews", reviews);
+  renderReviews();
+  e.target.reset();
+  showToast("Comentário publicado! Obrigado 💛");
+});
+
+/* ===== Políticas ===== */
+
+document.querySelectorAll("[data-policy]").forEach((b) =>
+  b.addEventListener("click", () => {
+    $("policyTitle").textContent = { trocas: "Trocas", garantia: "Garantia de Qualidade", entrega: "Entrega Grátis", conservacao: "Guia de Conservação" }[b.dataset.policy];
+    $("policyBody").textContent = POLICIES[b.dataset.policy];
+    $("policyModal").classList.add("open");
+  })
+);
+$("policyClose").addEventListener("click", () => $("policyModal").classList.remove("open"));
+$("policyModal").addEventListener("click", (e) => { if (e.target === $("policyModal")) $("policyModal").classList.remove("open"); });
+
+/* ===== Painel do lojista (oculto: #zy-admin na URL) ===== */
+
+function openAdmin() {
+  $("adminModal").classList.add("open");
+  $("adminLogin").hidden = false;
+  $("adminPanel").hidden = true;
+  $("adminPass").value = "";
+}
+$("adminEnter").addEventListener("click", () => {
+  if ($("adminPass").value !== ADMIN_PASS) {
+    showToast("Senha incorreta 🔒");
+    return;
+  }
+  $("adminLogin").hidden = true;
+  $("adminPanel").hidden = false;
+  const pedidos = store.get("zuryk_pedidos", []);
+  const list = $("adminOrders");
+  list.innerHTML = pedidos.length
+    ? ""
+    : `<div class="admin-list-item">Nenhum pedido registrado ainda neste dispositivo.</div>`;
+  pedidos.forEach((p) => {
+    const el = document.createElement("div");
+    el.className = "admin-list-item";
+    el.innerHTML = `<strong>${escapeHtml(p.nome)} — ${escapeHtml(p.bairro)}</strong>
+      <small>${escapeHtml(p.data)} • vendedor: ${escapeHtml(p.seller)}</small>
+      <small>${escapeHtml(p.itens)}</small>
+      <small>Total: ${BRL(p.total)}</small>`;
+    list.appendChild(el);
+  });
+  const rlist = $("adminReviews");
+  rlist.innerHTML = "";
+  reviews.slice(0, 10).forEach((r) => {
+    const el = document.createElement("div");
+    el.className = "admin-list-item";
+    el.innerHTML = `<strong>${escapeHtml(r.nome)} (${"★".repeat(r.nota)})</strong> <small>${escapeHtml(r.texto)}</small>`;
+    rlist.appendChild(el);
+  });
+});
+$("adminClear").addEventListener("click", () => {
+  localStorage.removeItem("zuryk_pedidos");
+  reviews = [...SEED_REVIEWS];
+  store.set("zuryk_reviews", reviews);
+  renderReviews();
+  showToast("Dados deste dispositivo apagados 🧹");
+  $("adminEnter").click();
+});
+$("adminClose").addEventListener("click", () => $("adminModal").classList.remove("open"));
+$("adminModal").addEventListener("click", (e) => { if (e.target === $("adminModal")) $("adminModal").classList.remove("open"); });
+window.addEventListener("hashchange", () => { if (location.hash === "#zy-admin") openAdmin(); });
+if (location.hash === "#zy-admin") openAdmin();
+
+/* ===== Menu, sacola e overlay ===== */
+
+$("menuBtn").addEventListener("click", () => $("mainNav").classList.toggle("open"));
+document.querySelectorAll("#mainNav a").forEach((a) =>
+  a.addEventListener("click", () => $("mainNav").classList.remove("open"))
+);
+$("cartOpenBtn").addEventListener("click", openCart);
+$("cartCloseBtn").addEventListener("click", closeCart);
+overlay.addEventListener("click", closeCart);
+
+/* ===== Chat ===== */
+
+const chatPanel = $("chatPanel");
 
 function openChat() {
   chatPanel.classList.add("open");
   chatPanel.setAttribute("aria-hidden", "false");
   if (chatHistory.length === 0) {
-    pushMessage("bot", "E aí! 👟 Sou o assistente da Zuryk. Me conta: pra que você quer um tênis — correr, usar no dia a dia, jogar basquete? E qual seu orçamento?");
+    pushMessage("bot", "Olá! 👟 Sou o assistente da ZURYK. Posso te ajudar a escolher seu par: pronta entrega ou sob encomenda? Me conta qual modelo gostou e seu tamanho!");
   }
   $("chatInput").focus();
 }
@@ -200,6 +548,14 @@ function closeChat() {
   chatPanel.classList.remove("open");
   chatPanel.setAttribute("aria-hidden", "true");
 }
+
+$("chatFab").addEventListener("click", () =>
+  chatPanel.classList.contains("open") ? closeChat() : openChat()
+);
+$("chatFab").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") openChat();
+});
+$("chatCloseBtn").addEventListener("click", closeChat);
 
 function pushMessage(role, content) {
   const div = document.createElement("div");
@@ -235,20 +591,6 @@ async function sendMessage(text) {
   }
 }
 
-$("cartOpenBtn").addEventListener("click", openCart);
-$("cartCloseBtn").addEventListener("click", closeCart);
-overlay.addEventListener("click", closeCart);
-$("checkoutBtn").addEventListener("click", checkout);
-
-$("chatFab").addEventListener("click", () =>
-  chatPanel.classList.contains("open") ? closeChat() : openChat()
-);
-$("chatFab").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") openChat();
-});
-$("chatCloseBtn").addEventListener("click", closeChat);
-$("heroChatBtn").addEventListener("click", openChat);
-
 $("chatForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const input = $("chatInput");
@@ -257,6 +599,8 @@ $("chatForm").addEventListener("submit", (e) => {
   input.value = "";
   sendMessage(text);
 });
+
+/* ===== Carrossel ===== */
 
 const slides = Array.from(document.querySelectorAll("#carousel .slide"));
 const dotsWrap = $("carDots");
@@ -289,14 +633,14 @@ function restartAuto() {
 
 $("carPrev").addEventListener("click", () => goTo(current - 1, true));
 $("carNext").addEventListener("click", () => goTo(current + 1, true));
-
 carousel.addEventListener("pointerenter", () => clearInterval(autoTimer));
 carousel.addEventListener("pointerleave", restartAuto);
-
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) clearInterval(autoTimer);
   else restartAuto();
 });
+
+/* ===== Tênis de micropartículas (banner 3) ===== */
 
 function createParticleShoe(stage) {
   const canvas = document.createElement("canvas");
@@ -316,7 +660,7 @@ function createParticleShoe(stage) {
   let height = 0;
 
   const SHOE_PATH = new Path2D(
-    "M 15 74 Q 15 80 22 80 L 178 80 Q 185 80 185 74 L 185 48 Q 184 38 170 34 Q 152 30 138 26 Q 122 22 108 34 Q 80 42 50 56 Q 25 62 15 68 Z"
+    "M 10 76 C 7 71 9 65 20 62 C 36 58 52 55 66 50 C 80 45 88 40 96 36 C 104 32 112 29 122 28 C 130 27 136 25 140 21 C 146 16 156 15 164 19 C 173 23 179 31 181 40 C 183 50 183 60 182 68 L 182 72 Q 182 80 174 80 L 22 80 Q 10 80 10 76 Z"
   );
 
   function resize() {
@@ -339,9 +683,9 @@ function createParticleShoe(stage) {
     off.height = height;
     const c = off.getContext("2d");
 
-    const s = Math.min((width * 0.88) / 200, (height * 0.8) / 100);
+    const s = Math.min((width * 0.86) / 200, (height * 0.82) / 100);
     c.save();
-    c.translate((width - 200 * s) / 2, (height - 100 * s) / 2 + height * 0.06);
+    c.translate((width - 200 * s) / 2, (height - 100 * s) / 2 + height * 0.07);
     c.scale(s, s);
 
     c.fillStyle = "#ffffff";
@@ -350,19 +694,19 @@ function createParticleShoe(stage) {
     c.save();
     c.clip(SHOE_PATH);
     c.fillStyle = "#ff0000";
-    c.fillRect(10, 69, 180, 14);
+    c.fillRect(5, 70, 190, 14);
     c.strokeStyle = "#00ff00";
-    c.lineWidth = 5;
+    c.lineWidth = 5.5;
     c.beginPath();
-    c.moveTo(56, 64);
-    c.lineTo(134, 40);
+    c.moveTo(150, 58);
+    c.quadraticCurveTo(105, 52, 72, 45);
     c.stroke();
     c.strokeStyle = "#0000ff";
     c.lineWidth = 2.4;
     for (let i = 0; i < 5; i++) {
       c.beginPath();
-      c.moveTo(94 + i * 9.5, 29 + i * 3.6);
-      c.lineTo(110 + i * 9.5, 39 + i * 3.6);
+      c.moveTo(92 + i * 9.5, 32 + i * 3.2);
+      c.lineTo(106 + i * 9.5, 42 + i * 3.2);
       c.stroke();
     }
     c.restore();
@@ -376,10 +720,10 @@ function createParticleShoe(stage) {
 
     for (let y = 0; y < height; y += SP) {
       for (let x = 0; x < width; x += SP) {
-        const i = (y * width + x) * 4 + 3 - 1;
-        const r = data[i - 3];
-        const g = data[i - 2];
-        const b = data[i - 1];
+        const idx = (y * width + x) * 4;
+        const r = data[idx];
+        const g = data[idx + 1];
+        const b = data[idx + 2];
         if (r + g + b < 220) continue;
 
         let key;
@@ -387,20 +731,20 @@ function createParticleShoe(stage) {
         let radius;
         if (r > 200 && g < 80) {
           key = "sole";
-          color = "rgba(240, 240, 248, 0.8)";
+          color = "rgba(238, 233, 224, 0.85)";
           radius = 1.5;
         } else if (g > 200 && r < 80) {
           key = "stripe";
-          color = "#ccff00";
-          radius = 2.3;
+          color = "#e9c684";
+          radius = 2.4;
         } else if (b > 200) {
           key = "lace";
           color = "rgba(255, 255, 255, 0.95)";
           radius = 1.3;
         } else {
-          const hue = Math.round(258 - (x / width) * 150 / 25) * 25;
-          key = "hue" + hue;
-          color = "hsl(" + hue + ", 90%, 64%)";
+          const tone = Math.floor(Math.random() * 6);
+          key = "up" + tone;
+          color = ["#e8c98a", "#d9b26a", "#c99a54", "#b3854a", "#a0743c", "#8a6132"][tone];
           radius = 1.7;
         }
 
@@ -437,7 +781,6 @@ function createParticleShoe(stage) {
     const time = now / 1000;
 
     if (!stage.offsetParent) return;
-
     ctx.clearRect(0, 0, width, height);
 
     for (const p of particles) {
@@ -501,14 +844,18 @@ function createParticleShoe(stage) {
 
 const particleStage = $("particleStage");
 if (particleStage && !REDUCED_MOTION) {
-  const slide3 = document.querySelector('.slide[data-slide="2"]');
-  const shoe = createParticleShoe(particleStage);
-  const startWhenVisible = () => { if (slide3.classList.contains("active")) shoe.resize(); };
-  slide3.addEventListener("transitionend", startWhenVisible);
-  window.addEventListener("load", startWhenVisible);
+  createParticleShoe(particleStage);
 }
 
+/* ===== Init ===== */
+
+const bairroOptions = BAIRROS.map((b) => `<option value="${b}">${b}</option>`).join("");
+$("custBairro").insertAdjacentHTML("beforeend", bairroOptions);
+$("reviewBairro").insertAdjacentHTML("beforeend", bairroOptions);
+
 loadConfig();
-renderProducts();
+renderVitrine("pronta");
+renderVitrine("encomenda");
 renderCart();
+renderReviews();
 restartAuto();

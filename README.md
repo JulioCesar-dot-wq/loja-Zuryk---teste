@@ -1,59 +1,44 @@
-# 👟 Zuryk — prévia de loja de tênis com assistente Mistral
+# 👟 ZURYK — Vitrine virtual de tênis (Imperatriz - MA)
 
-App web mínimo que combina:
-
-- **Loja imersiva de tênis**: hero animado, catálogo com cards, seleção de tamanho e sacola lateral.
-- **Assistente de chat**: powered by Mistral AI (`mistral-small-latest`) via SDK oficial
-  [`@mistralai/mistralai`](https://www.npmjs.com/package/@mistralai/mistralai). A chamada acontece
-  **somente no servidor** (rota `/api/chat`), então a `MISTRAL_API_KEY` nunca chega ao navegador.
-- **Checkout no WhatsApp**: ao finalizar, abre o WhatsApp com o pedido formatado (`wa.me/...`).
-
-> ⚠️ **Prévia de layout.** Nome (`Zuryk`), produtos, preços, fotos e número de WhatsApp são
-> placeholders — basta dizer como é a sua loja que eu personalizo tudo.
+Site da loja **ZURYK** com assistente inteligente (Mistral AI) e fechamento de vendas pelo WhatsApp.
 
 ## Rodando localmente
 
 ```bash
-# 1. instalar dependências
 npm install
-
-# 2. configurar as variáveis de ambiente (opcional: sem a chave o site abre,
-#    mas o assistente de chat fica desativado)
-cp .env.example .env
-#   edite o .env e coloque sua chave: MISTRAL_API_KEY=...
-
-# 3. rodar
-npm run dev        # modo dev (hot reload em server/)
-# ou
-npm start          # servidor simples
+cp .env.example .env    # opcional: MISTRAL_API_KEY ativa o assistente de chat
+npm run dev             # abre em http://localhost:3000
 ```
 
-Abra **http://localhost:3000**.
+> Sem a chave, o site funciona normalmente — só o chat fica desativado.
 
 ### Ver sem instalar nada (GitHub Codespaces)
 
-1. Na página do repositório no GitHub, clique no botão verde **Code**
-2. Aba **Codespaces** → **Create codespace**
-3. No terminal que abrir, rode `npm install` e depois `npm run dev`
-4. Quando aparecer a notificação "Open in browser", clique nela
+1. Botão verde **Code** → aba **Codespaces** → **Create codespace**
+2. No terminal: `npm install` e depois `npm run dev`
+3. Aba **Portas** → globo 🌐 na porta 3000
 
-> O chat fica desativado até você criar uma chave em
-> [console.mistral.ai/api-keys](https://console.mistral.ai/api-keys/),
-> colar no arquivo `.env` (`code .env` abre o arquivo) e reiniciar com `npm run dev`.
+## O que o site tem
 
-## Estrutura
+- Faixa de aviso, cabeçalho com logo **ZY** e menu, hero com selos e bloco de benefícios
+- Carrossel de banners com rotação automática (o 3º tem um tênis feito de **micropartículas interativas** — passe o mouse)
+- **Vitrine Pronta Entrega** e **Vitrine Sob Encomenda** com paginação "Ver mais"
+- Cards com selos (Destaque, fotos, Entrega Grátis, 🎁 Brinde), preços com desconto e numeração 38–44
+- **Galeria de fotos** (lightbox) com setas, miniaturas, contador e arrastar no celular
+- **Sob encomenda**: escolha entre **Sinal de 40% agora** ou **Lista de espera**
+- **Sacola** com endereço (nome, bairro de Imperatriz, rua, referência), forma de pagamento e **rodízio de vendedores** (Júlio César e Daniel, ou escolha manual)
+- Resumo do pedido com sinal de 40%, restante de 60% na entrega e entrega grátis
+- Finalização pelo **WhatsApp** com a mensagem do pedido pronta
+- Avaliações e comentários, FAQ, políticas em janelas, botão flutuante de WhatsApp
+- **Painel oculto do lojista**: adicione `#zy-admin` ao final da URL (senha padrão: `zuryk123` — troque em `public/app.js`, constante `ADMIN_PASS`)
 
-```
-server/index.ts   # Express: serve o site + POST /api/chat (SDK Mistral no servidor)
-public/           # Frontend estático (HTML/CSS/JS puro, sem build)
-.env.example      # Modelo de variáveis de ambiente
-```
-
-## Personalizando
+## Personalização rápida
 
 | O quê | Onde |
 |---|---|
-| Nome da loja | `STORE_NAME` no `.env` + textos em `public/index.html` |
-| Produtos e preços | Array `PRODUCTS` em `public/app.js` (e catálogo no prompt em `server/index.ts`) |
+| Produtos, preços, fotos e prazos | Arrays `PRODUCTS_READY` e `PRODUCTS_ORDER` em `public/app.js` |
 | Número do WhatsApp | `WHATSAPP_NUMBER` no `.env` |
+| Bairros atendidos | Lista `BAIRROS` em `public/app.js` |
+| Textos das políticas | Objeto `POLICIES` em `public/app.js` |
 | Comportamento do assistente | `SYSTEM_PROMPT` em `server/index.ts` |
+| Cores da marca | Variáveis `--bronze*`, `--dark*` e `--paper*` em `public/styles.css` |

@@ -3,76 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zuryk — Encontre o seu par</title>
-  <meta name="description" content="Loja de tênis com assistente inteligente. Escolha o seu par e finalize no WhatsApp." />
+  <title>ZURYK — Tênis no padrão ZURYK de qualidade | Imperatriz - MA</title>
+  <meta name="description" content="Tênis selecionados no padrão ZURYK de qualidade. Pronta entrega e encomendas, entrega 100% grátis em Imperatriz - MA." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,500;1,600;1,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
+
+  <div class="notice-bar">
+    Atendimento exclusivo em Imperatriz - MA • Entrega 100% grátis • Mimos em compras selecionadas
+  </div>
 
   <header class="topbar">
-    <a class="logo" href="#top">ZUR<span>YK</span></a>
-    <nav class="nav">
-      <a href="#catalogo">Catálogo</a>
-      <a href="#sobre">Sobre</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
+    <a class="brand" href="#top" aria-label="ZURYK - início">
+      <span class="brand-mark">ZY</span>
+      <span class="brand-name">ZURYK</span>
+    </a>
+    <div class="topbar-actions">
+      <a class="ig-btn" href="https://instagram.com/zuryk_calcados" target="_blank" rel="noopener">📷 <span class="ig-handle">@zuryk_calcados</span></a>
       <button class="cart-btn" id="cartOpenBtn" aria-label="Abrir sacola">
-        🛍️ <span id="cartCount">0</span>
+        Sacola <span class="cart-count" id="cartCount">0</span>
       </button>
-    </nav>
+    </div>
   </header>
 
+  <nav class="nav" id="mainNav">
+    <a href="#pronta-entrega">Pronta Entrega e Encomenda</a>
+    <a href="#qualidade">Padrão de Qualidade</a>
+    <a href="#comentarios">Comentários</a>
+    <a href="#duvidas">Dúvidas Frequentes</a>
+  </nav>
+
   <main id="top">
+
     <section class="hero">
-      <p class="hero-kicker">Pré-visualização · loja de tênis</p>
-      <h1>O PAR PERFEITO<br /><em>PROCURA POR VOCÊ.</em></h1>
+      <p class="hero-kicker">ZURYK · Imperatriz - MA</p>
+      <h1>Tênis selecionados no <em>padrão ZURYK</em> de qualidade.</h1>
       <p class="hero-sub">
-        Fale com nosso assistente inteligente, escolha o modelo ideal e finalize a compra
-        direto no WhatsApp. Sem fila, sem burocracia.
+        Pares de alto padrão, escolhidos um a um. Entrega 100% grátis em Imperatriz
+        e, em compras selecionadas, um mimo da casa.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#catalogo">Ver catálogo</a>
-        <button class="btn btn-ghost" id="heroChatBtn">Conversar com o assistente</button>
+        <a class="btn btn-bronze" href="#pronta-entrega">Ver Vitrine de Pares</a>
+        <a class="btn btn-outline" id="heroWaBtn" href="#" target="_blank" rel="noopener">Falar com Vendedor</a>
       </div>
-      <div class="hero-strip" aria-hidden="true">
-        <div class="hero-strip-track">
-          <span>RUNNING ✦ CASUAL ✦ BASQUETE ✦ TRAIL ✦ SKATE ✦ EDIÇÕES LIMITADAS ✦</span>
-          <span>RUNNING ✦ CASUAL ✦ BASQUETE ✦ TRAIL ✦ SKATE ✦ EDIÇÕES LIMITADAS ✦</span>
+      <div class="hero-badges">
+        <span class="badge">📍 Imperatriz - MA</span>
+        <span class="badge">🚚 Entrega 100% grátis</span>
+        <span class="badge">🎁 Mimo eventual</span>
+        <span class="badge">✅ Curadoria alta</span>
+      </div>
+      <div class="hero-benefit">
+        <div>
+          <strong>Entrega grátis em toda Imperatriz.</strong>
+          <span>Você recebe no seu endereço, sem pagar nada pelo frete.</span>
         </div>
+        <span class="hero-ship-tag">Envio hoje • Imperatriz - MA</span>
       </div>
     </section>
 
     <section class="carousel-section" id="banners" aria-label="Destaques">
       <div class="carousel" id="carousel">
         <div class="slide active" data-slide="0">
-          <div class="slide-bg">
-            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1600&auto=format&fit=crop" alt="Coleção 2025 Zuryk" />
-          </div>
+          <div class="slide-particles-bg" aria-hidden="true"></div>
           <div class="slide-content">
-            <span class="slide-tag">Novidade</span>
-            <h3>COLEÇÃO 2025</h3>
-            <p>Os modelos mais desejados da estação, com curadoria Zuryk.</p>
-            <a class="btn btn-primary" href="#catalogo">Ver coleção</a>
+            <span class="slide-tag">Vitrine ZURYK</span>
+            <h3>SELEÇÃO<br />PREMIUM</h3>
+            <p>Pronta entrega com curadoria par a par, no padrão ZURYK.</p>
+            <a class="btn btn-bronze" href="#pronta-entrega">Ver pares</a>
           </div>
         </div>
         <div class="slide" data-slide="1">
           <div class="slide-bg">
-            <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?q=80&w=1600&auto=format&fit=crop" alt="Frete grátis" loading="lazy" />
+            <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?q=80&w=1600&auto=format&fit=crop" alt="Entrega grátis em Imperatriz" />
           </div>
           <div class="slide-content">
-            <span class="slide-tag">Promoção</span>
-            <h3>FRETE GRÁTIS</h3>
-            <p>Nas compras acima de R$ 399, para todo o Brasil. Aproveite!</p>
-            <a class="btn btn-primary" href="#catalogo">Aproveitar</a>
+            <span class="slide-tag">Benefício</span>
+            <h3>ENTREGA 100% GRÁTIS</h3>
+            <p>Em toda Imperatriz - MA, para qualquer pedido. Sem pegadinha.</p>
+            <a class="btn btn-bronze" href="#pronta-entrega">Escolher o meu</a>
           </div>
         </div>
         <div class="slide" data-slide="2">
           <div class="slide-particles-bg" aria-hidden="true"></div>
           <div class="slide-content">
             <span class="slide-tag">Experimental</span>
-            <h3>FEITO DE MICROPARTÍCULAS</h3>
+            <h3>FEITO DE<br />MICROPARTÍCULAS</h3>
             <p>Passe o mouse sobre o tênis: cada partícula reage ao seu toque e volta ao lugar. ✨</p>
           </div>
           <div class="particle-stage" id="particleStage" aria-hidden="true"></div>
@@ -83,47 +102,208 @@
       </div>
     </section>
 
-    <section class="catalog" id="catalogo">
+    <section class="vitrine" id="pronta-entrega">
       <div class="section-head">
-        <h2>Catálogo</h2>
-        <p>Escolha um par para adicionar à sacola — o checkout abre no WhatsApp.</p>
+        <h2>Pronta Entrega</h2>
+        <p>Modelos em estoque, com entrega imediata e gratuita em Imperatriz. Numeração de 38 a 44.</p>
       </div>
-      <div class="grid" id="productGrid"></div>
+      <div class="grid" id="gridPronta"></div>
+      <div class="more-wrap"><button class="btn btn-outline-dark" id="morePronta"></button></div>
     </section>
 
-    <section class="about" id="sobre">
-      <div class="about-card">
-        <h2>Sobre a Zuryk</h2>
-        <p>
-          Somos uma loja apaixonada por tênis. Curadoria de modelos para corrida, rua e quadra,
-          atendimento humano pelo WhatsApp e entrega para todo o Brasil.
-          <strong>Este é um layout de prévia</strong>: depois me diga o nome real da loja, as cores,
-          os produtos e o número do WhatsApp que eu personalizo tudo.
-        </p>
+    <section class="vitrine vitrine-alt" id="encomenda">
+      <div class="section-head">
+        <h2>Sob Encomenda</h2>
+        <p>Escolha, feche com um sinal de 40% e receba no prazo informado — ou entre na lista de espera, sem pagar agora.</p>
       </div>
+      <div class="grid" id="gridEncomenda"></div>
+      <div class="more-wrap"><button class="btn btn-outline-dark" id="moreEncomenda"></button></div>
+    </section>
+
+    <section class="quality" id="qualidade">
+      <h2>Padrão <em>ZURYK</em> de Qualidade</h2>
+      <div class="quality-grid">
+        <div class="quality-card">
+          <span class="quality-ico">🔍</span>
+          <h3>Seleção par a par</h3>
+          <p>Cada par é inspecionado antes de chegar até você: costura, colagem e acabamento conferidos um a um.</p>
+        </div>
+        <div class="quality-card">
+          <span class="quality-ico">🚚</span>
+          <h3>Agilidade e entrega grátis</h3>
+          <p>Entrega 100% gratuita em toda Imperatriz - MA, com agilidade de quem é da cidade.</p>
+        </div>
+        <div class="quality-card">
+          <span class="quality-ico">🎁</span>
+          <h3>Mimo da casa</h3>
+          <p>Em compras selecionadas, um mimo vai junto. Não é garantido em todas as vendas — conforme disponibilidade.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="reviews" id="comentarios">
+      <div class="section-head">
+        <h2>Avaliações e Comentários</h2>
+        <p>Comprou com a ZURYK? Deixe seu comentário para a comunidade de Imperatriz.</p>
+      </div>
+      <div class="reviews-wrap">
+        <form class="review-form" id="reviewForm">
+          <h3>Deixe sua avaliação</h3>
+          <input type="text" id="reviewName" placeholder="Seu nome *" maxlength="40" required />
+          <select id="reviewBairro" required>
+            <option value="">Seu bairro em Imperatriz *</option>
+          </select>
+          <div class="stars-input" id="starsInput" role="radiogroup" aria-label="Nota">
+            <button type="button" data-star="3" aria-label="3 estrelas">★★★</button>
+            <button type="button" data-star="4" aria-label="4 estrelas">★★★★</button>
+            <button type="button" data-star="5" class="sel" aria-label="5 estrelas">★★★★★</button>
+          </div>
+          <textarea id="reviewText" rows="3" placeholder="Conte como foi sua experiência *" maxlength="300" required></textarea>
+          <button type="submit" class="btn btn-bronze">Publicar comentário</button>
+        </form>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </section>
+
+    <section class="faq" id="duvidas">
+      <div class="section-head"><h2>Dúvidas Frequentes</h2></div>
+      <details>
+        <summary>Como funciona a numeração?</summary>
+        <p>Trabalhamos com numeração de 38 a 44. Se sua numeração estiver esgotada na pronta entrega, dá para encomendar.</p>
+      </details>
+      <details>
+        <summary>A entrega é realmente grátis?</summary>
+        <p>Sim! A entrega é 100% grátis para qualquer pedido em Imperatriz - MA. Não cobramos frete.</p>
+      </details>
+      <details>
+        <summary>Qual a diferença entre o sinal de 40% e a lista de espera?</summary>
+        <p>Com o sinal de 40%, seu tênis é encomendado na hora, com prioridade máxima — os 60% restantes você paga na entrega. Na lista de espera você não paga nada agora, mas fica sem prioridade e sujeito à disponibilidade.</p>
+      </details>
+      <details>
+        <summary>Como funciona a garantia de 90 dias?</summary>
+        <p>Todo par ZURYK tem garantia de 90 dias contra defeitos de fabricação. Basta falar com seu vendedor pelo WhatsApp.</p>
+      </details>
     </section>
   </main>
 
   <footer class="footer">
-    <span>Zuryk · prévia de layout</span>
-    <span>Powered by Mistral AI</span>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <span class="brand-mark">ZY</span> <strong>ZURYK</strong>
+        <p>Tênis selecionados no padrão ZURYK de qualidade. Atendimento exclusivo em Imperatriz - MA, com entrega 100% grátis e garantia de 90 dias.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navegação</h4>
+        <a href="#pronta-entrega">Pronta Entrega</a>
+        <a href="#encomenda">Sob Encomenda</a>
+        <a href="#qualidade">Padrão de Qualidade</a>
+        <a href="#comentarios">Comentários</a>
+      </div>
+      <div class="footer-col">
+        <h4>Políticas</h4>
+        <button data-policy="trocas">Trocas</button>
+        <button data-policy="garantia">Garantia de Qualidade</button>
+        <button data-policy="entrega">Entrega Grátis</button>
+        <button data-policy="conservacao">Guia de Conservação</button>
+      </div>
+      <div class="footer-col">
+        <h4>Atendimento</h4>
+        <p>Seg a sex: 9h às 19h<br />Sábado: 9h às 14h</p>
+        <p class="footer-area">Atuação exclusiva em Imperatriz - MA.</p>
+        <a class="btn btn-bronze" id="footerWaBtn" href="#" target="_blank" rel="noopener">Escolher Vendedor no WhatsApp</a>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>ZURYK © 2025 — Todos os direitos reservados</span>
+      <span>Assistente inteligente com Mistral AI</span>
+    </div>
   </footer>
+
+  <div class="float-stack">
+    <button class="chat-fab" id="chatFab" aria-label="Abrir assistente ZURYK">💬</button>
+    <a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener">
+      <span class="wa-dot"></span> WhatsApp ZURYK • Falar com Vendedor
+    </a>
+  </div>
 
   <aside class="cart-drawer" id="cartDrawer" aria-label="Sacola" aria-hidden="true">
     <div class="cart-head">
       <h3>Sua sacola</h3>
       <button class="icon-btn" id="cartCloseBtn" aria-label="Fechar sacola">✕</button>
     </div>
-    <div class="cart-items" id="cartItems"></div>
-    <div class="cart-foot">
-      <div class="cart-total"><span>Total</span><strong id="cartTotal">R$ 0</strong></div>
-      <button class="btn btn-whatsapp" id="checkoutBtn">Finalizar no WhatsApp</button>
-      <p class="cart-hint">Você será redirecionado para o WhatsApp com o pedido pronto para enviar.</p>
+    <div class="cart-scroll">
+      <div class="cart-items" id="cartItems"></div>
+      <form class="checkout-form" id="checkoutForm">
+        <h4>Seus dados para entrega</h4>
+        <input type="text" id="custName" placeholder="Seu nome completo *" maxlength="60" />
+        <select id="custBairro">
+          <option value="">Bairro em Imperatriz *</option>
+        </select>
+        <input type="text" id="custRua" placeholder="Rua e número" maxlength="80" />
+        <input type="text" id="custRef" placeholder="Ponto de referência (opcional)" maxlength="80" />
+        <select id="custPay">
+          <option value="Pix">Pagamento: Pix</option>
+          <option value="Dinheiro na entrega">Pagamento: Dinheiro na entrega</option>
+          <option value="Cartão na entrega">Pagamento: Cartão na entrega</option>
+        </select>
+        <h4>Vendedor</h4>
+        <div class="seller-row" id="sellerRow">
+          <label><input type="radio" name="seller" value="auto" checked /> Rodízio automático</label>
+          <label><input type="radio" name="seller" value="Júlio César" /> Júlio César</label>
+          <label><input type="radio" name="seller" value="Daniel" /> Daniel</label>
+        </div>
+        <div class="order-summary" id="orderSummary"></div>
+        <button type="submit" class="btn btn-bronze btn-block">Finalizar Pedido no WhatsApp</button>
+      </form>
     </div>
   </aside>
 
-  <div class="chat-fab" id="chatFab" role="button" tabindex="0" aria-label="Abrir assistente">
-    💬
+  <div class="modal" id="orderModal" aria-hidden="true">
+    <div class="modal-box">
+      <h3 id="orderModalTitle">Como prefere encomendar?</h3>
+      <p id="orderModalInfo" class="modal-info"></p>
+      <button class="btn btn-bronze btn-block" id="optSinal">Sinal de 40% agora — prioridade máxima</button>
+      <button class="btn btn-outline-dark btn-block" id="optEspera">Lista de espera — sem pagar agora</button>
+      <button class="btn btn-ghost btn-block" id="optCancel">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Fechar">✕</button>
+    <button class="lightbox-nav prev" id="lightboxPrev" aria-label="Foto anterior">‹</button>
+    <figure>
+      <img id="lightboxImg" src="" alt="Foto do tênis ampliada" />
+      <span class="lightbox-brinde" id="lightboxBrinde">🎁 Brinde — sujeito à disponibilidade</span>
+    </figure>
+    <button class="lightbox-nav next" id="lightboxNext" aria-label="Próxima foto">›</button>
+    <div class="lightbox-thumbs" id="lightboxThumbs"></div>
+    <div class="lightbox-count" id="lightboxCount"></div>
+  </div>
+
+  <div class="modal" id="policyModal" aria-hidden="true">
+    <div class="modal-box">
+      <h3 id="policyTitle"></h3>
+      <div class="modal-body" id="policyBody"></div>
+      <button class="btn btn-ghost btn-block" id="policyClose">Fechar</button>
+    </div>
+  </div>
+
+  <div class="modal" id="adminModal" aria-hidden="true">
+    <div class="modal-box">
+      <h3>🔒 Painel do Lojista</h3>
+      <div id="adminLogin">
+        <input type="password" id="adminPass" placeholder="Senha do lojista" />
+        <button class="btn btn-bronze btn-block" id="adminEnter">Entrar</button>
+      </div>
+      <div id="adminPanel" hidden>
+        <h4>Pedidos registrados neste dispositivo</h4>
+        <div class="admin-list" id="adminOrders"></div>
+        <h4>Comentários</h4>
+        <div class="admin-list" id="adminReviews"></div>
+        <button class="btn btn-ghost btn-block" id="adminClear">Limpar dados deste dispositivo</button>
+      </div>
+      <button class="btn btn-ghost btn-block" id="adminClose">Fechar</button>
+    </div>
   </div>
 
   <div class="chat-panel" id="chatPanel" aria-hidden="true">
@@ -131,7 +311,7 @@
       <div class="chat-title">
         <span class="chat-dot"></span>
         <div>
-          <strong>Assistente Zuryk</strong>
+          <strong>Assistente ZURYK</strong>
           <small>online · powered by Mistral</small>
         </div>
       </div>
@@ -139,12 +319,13 @@
     </div>
     <div class="chat-messages" id="chatMessages"></div>
     <form class="chat-form" id="chatForm">
-      <input id="chatInput" type="text" placeholder="Ex.: quero um tênis pra correr até R$ 400" autocomplete="off" />
+      <input id="chatInput" type="text" placeholder="Ex.: tem Air One tamanho 42?" autocomplete="off" />
       <button type="submit" class="chat-send" aria-label="Enviar">➤</button>
     </form>
   </div>
 
   <div class="overlay" id="overlay"></div>
+  <div class="toast" id="toast"></div>
 
   <script src="/app.js"></script>
 </body>
