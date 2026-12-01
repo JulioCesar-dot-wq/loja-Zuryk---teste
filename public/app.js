@@ -683,9 +683,11 @@ function createParticleShoe(stage) {
     off.height = height;
     const c = off.getContext("2d");
 
-    const s = Math.min((width * 0.86) / 200, (height * 0.82) / 100);
+    const s = Math.min((width * 0.92) / 200, (height * 0.86) / 100);
+    const tx = (width - 200 * s) / 2;
+    const ty = (height - 100 * s) / 2 + height * 0.07;
     c.save();
-    c.translate((width - 200 * s) / 2, (height - 100 * s) / 2 + height * 0.07);
+    c.translate(tx, ty);
     c.scale(s, s);
 
     c.fillStyle = "#ffffff";
@@ -723,7 +725,7 @@ function createParticleShoe(stage) {
     c.restore();
 
     const data = c.getImageData(0, 0, width, height).data;
-    const SP = Math.max(4, Math.round(Math.sqrt((width * height * 0.45) / 2600)));
+    const SP = Math.max(3, Math.round(Math.sqrt((width * height * 0.5) / 5200)));
 
     const bucketMap = new Map();
     particles = [];
@@ -742,24 +744,24 @@ function createParticleShoe(stage) {
         if (r > 200 && b > 200 && g < 120) {
           key = "edge";
           color = "#caa25c";
-          radius = 2;
+          radius = 1.6;
         } else if (r > 200 && g < 80) {
           key = "sole";
           color = "rgba(232, 226, 214, 0.9)";
-          radius = 1.5;
+          radius = 1.2;
         } else if (g > 200 && r < 80) {
           key = "stripe";
           color = "#d6b36a";
-          radius = 2.4;
+          radius = 1.9;
         } else if (b > 200) {
           key = "lace";
           color = "rgba(255, 255, 255, 0.95)";
-          radius = 1.3;
+          radius = 1.1;
         } else {
           const tone = Math.floor(Math.random() * 6);
           key = "up" + tone;
           color = ["#e3c48d", "#d4ad72", "#c1975c", "#aa814a", "#946c3d", "#7d5a30"][tone];
-          radius = 1.7;
+          radius = 1.35;
         }
 
         const p = {
@@ -785,6 +787,37 @@ function createParticleShoe(stage) {
         list.push(p);
       }
     }
+
+    const sx = tx + 186 * s;
+    const syBase = ty + 52 * s;
+    const trailLen = Math.max(40, (width - sx) * 0.92);
+    const trailN = Math.round(Math.min(340, trailLen / 1.4));
+    for (let i = 0; i < trailN; i++) {
+      const t = Math.random();
+      const spread = 5 + t * 36;
+      const p = {
+        hx: sx + t * trailLen,
+        hy: syBase + Math.sin(t * 5) * 9 * t + (Math.random() - 0.5) * spread,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        phase: Math.random() * TAU,
+        radius: Math.max(0.6, 0.7 + Math.random() * (1.5 - t * 0.7)),
+        key: "trail",
+        color: `rgba(212, 175, 106, ${(0.75 - t * 0.55).toFixed(2)})`,
+      };
+      p.x = p.hx;
+      p.y = p.hy;
+      particles.push(p);
+      let tl = bucketMap.get(p.key);
+      if (!tl) {
+        tl = [];
+        bucketMap.set(p.key, tl);
+      }
+      tl.push(p);
+    }
+
     buckets = Array.from(bucketMap.values());
   }
 
@@ -798,8 +831,9 @@ function createParticleShoe(stage) {
     ctx.clearRect(0, 0, width, height);
 
     for (const p of particles) {
-      const bx = p.hx + Math.sin(time * 1.4 + p.phase) * 1.6;
-      const by = p.hy + Math.cos(time * 1.1 + p.phase * 1.7) * 1.6;
+      const amp = p.key === "trail" ? 2.6 : 1.6;
+      const bx = p.hx + Math.sin(time * 1.4 + p.phase) * amp;
+      const by = p.hy + Math.cos(time * 1.1 + p.phase * 1.7) * amp;
 
       p.vx += (bx - p.x) * 0.03;
       p.vy += (by - p.y) * 0.03;
