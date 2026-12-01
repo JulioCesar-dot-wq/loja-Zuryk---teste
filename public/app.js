@@ -118,10 +118,8 @@ function renderProducts() {
         return;
       }
       addToCart(p, selectedSize, btn);
-      FX.burst(card);
     });
     grid.appendChild(card);
-    FX.attach(card);
   }
 }
 
@@ -260,190 +258,220 @@ $("chatForm").addEventListener("submit", (e) => {
   sendMessage(text);
 });
 
-const FX = (() => {
-  if (REDUCED_MOTION) return { attach() {}, burst() {} };
-
-  const SIZE = 7;
+function createDisintegrator(container, img, opts = {}) {
+  const SIZE = opts.size ?? 12;
   const DELAY_MAX = 0.45;
   const LIFE = 1.15;
-  const GAP_CHANCE = 0.06;
 
-  function attach(card) {
-    const wrap = card.querySelector(".card-img");
-    const img = wrap?.querySelector("img");
-    if (!wrap || !img) return;
+  const canvas = document.createElement("canvas");
+  canvas.className = "fx-canvas";
+  container.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
 
-    const canvas = document.createElement("canvas");
-    canvas.className = "fx-canvas";
-    wrap.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
+  let particles = [];
+  let raf = null;
+  let mode = "idle";
+  let elapsed = 0;
+  let last = 0;
+  let loop = false;
+  let nextTimer = null;
 
-    let particles = [];
-    let raf = null;
-    let mode = "idle";
-    let elapsed = 0;
-    let last = 0;
-    let burstTimer = null;
+  const resize = () => {
+    const r = container.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(r.width));
+    canvas.height = Math.max(1, Math.round(r.height));
+  };
 
-    const resize = () => {
-      const r = wrap.getBoundingClientRect();
-      canvas.width = Math.max(1, Math.round(r.width));
-      canvas.height = Math.max(1, Math.round(r.height));
+  const ready = () =>
+    img.complete && img.naturalWidth > 0 && img.style.display !== "none";
+
+  const mapping = () => {
+    const scale = Math.max(
+      canvas.width / img.naturalWidth,
+      canvas.height / img.naturalHeight
+    );
+    return {
+      scale,
+      offX: (img.naturalWidth * scale - canvas.width) / 2,
+      offY: (img.naturalHeight * scale - canvas.height) / 2,
     };
+  };
 
-    const ready = () =>
-      img.complete && img.naturalWidth > 0 && img.style.display !== "none";
-
-    const mapping = () => {
-      const scale = Math.max(
-        canvas.width / img.naturalWidth,
-        canvas.height / img.naturalHeight
-      );
-      return {
-        scale,
-        offX: (img.naturalWidth * scale - canvas.width) / 2,
-        offY: (img.naturalHeight * scale - canvas.height) / 2,
-      };
-    };
-
-    const gridSpecs = () => {
-      const { scale, offX, offY } = mapping();
-      const cols = Math.ceil(canvas.width / SIZE);
-      const rows = Math.ceil(canvas.height / SIZE);
-      return { scale, offX, offY, cols, rows };
-    };
-
-    function buildDissolve() {
-      const { scale, offX, offY, cols, rows } = gridSpecs();
-      particles = [];
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          if (Math.random() < GAP_CHANCE) continue;
-          const tx = col * SIZE;
-          const ty = row * SIZE;
+  function build(dissolving) {
+    const { scale, offX, offY } = mapping();
+    const cols = Math.ceil(canvas.width / SIZE);
+    const rows = Math.ceil(canvas.height / SIZE);
+    particles = [];
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        if (Math.random() < 0.06) continue;
+        const tx = col * SIZE;
+        const ty = row * SIZE;
+        const base = {
+          sx: (tx + offX) / scale,
+          sy: (ty + offY) / scale,
+          sw: SIZE / scale,
+          sh: SIZE / scale,
+          delay: Math.random() * DELAY_MAX,
+        };
+        if (dissolving) {
           particles.push({
-            sx: (tx + offX) / scale,
-            sy: (ty + offY) / scale,
-            sw: SIZE / scale,
-            sh: SIZE / scale,
+            ...base,
             x: tx,
             y: ty,
             vx: (Math.random() - 0.35) * 90,
             vy: -(50 + Math.random() * 130),
-            delay: Math.random() * DELAY_MAX,
-            t: 0,
           });
-        }
-      }
-    }
-
-    function buildReassemble() {
-      const { scale, offX, offY, cols, rows } = gridSpecs();
-      particles = [];
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          if (Math.random() < GAP_CHANCE) continue;
-          const tx = col * SIZE;
-          const ty = row * SIZE;
+        } else {
           particles.push({
-            sx: (tx + offX) / scale,
-            sy: (ty + offY) / scale,
-            sw: SIZE / scale,
-            sh: SIZE / scale,
-            ox: tx + (Math.random() - 0.5) * 110,
-            oy: ty + 50 + Math.random() * 90,
+            ...base,
+            ox: tx + (Math.random() - 0.5) * 120,
+            oy: ty + 60 + Math.random() * 100,
             tx,
             ty,
-            delay: Math.random() * DELAY_MAX,
-            t: 0,
           });
         }
       }
     }
-
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000) || 0.016;
-      last = now;
-      elapsed += dt;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      let allDone = true;
-      for (const p of particles) {
-        let alpha = 0;
-        if (elapsed <= p.delay) {
-          allDone = false;
-          continue;
-        }
-        const t = elapsed - p.delay;
-        let x;
-        let y;
-        if (mode === "dissolve") {
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          x = p.x;
-          y = p.y;
-          alpha = Math.max(0, 1 - t / LIFE);
-          if (alpha > 0) allDone = false;
-        } else {
-          const e = Math.min(1, t / 0.9);
-          const ease = 1 - Math.pow(1 - e, 3);
-          x = p.ox + (p.tx - p.ox) * ease;
-          y = p.oy + (p.ty - p.oy) * ease;
-          alpha = ease;
-          if (e < 1) allDone = false;
-        }
-        if (alpha <= 0) continue;
-        ctx.globalAlpha = alpha;
-        ctx.drawImage(img, p.sx, p.sy, p.sw, p.sh, x, y, SIZE, SIZE);
-      }
-      ctx.globalAlpha = 1;
-
-      if (allDone) {
-        raf = null;
-        if (mode === "reassemble") {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          img.style.opacity = "1";
-          mode = "idle";
-        }
-        return;
-      }
-      raf = requestAnimationFrame(frame);
-    }
-
-    function start(newMode) {
-      if (!ready()) return;
-      resize();
-      mode = newMode;
-      elapsed = 0;
-      last = performance.now();
-      if (newMode === "dissolve") {
-        buildDissolve();
-        img.style.opacity = "0";
-      } else {
-        buildReassemble();
-      }
-      if (!raf) raf = requestAnimationFrame(frame);
-    }
-
-    card.addEventListener("pointerenter", () => {
-      clearTimeout(burstTimer);
-      if (mode !== "dissolve") start("dissolve");
-    });
-    card.addEventListener("pointerleave", () => {
-      clearTimeout(burstTimer);
-      if (mode !== "reassemble") start("reassemble");
-    });
-
-    card.__fxBurst = () => {
-      clearTimeout(burstTimer);
-      start("dissolve");
-      burstTimer = setTimeout(() => start("reassemble"), 950);
-    };
   }
 
-  return { attach, burst: (card) => card.__fxBurst?.() };
-})();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000) || 0.016;
+    last = now;
+    elapsed += dt;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let allDone = true;
+    for (const p of particles) {
+      if (elapsed <= p.delay) {
+        allDone = false;
+        continue;
+      }
+      const t = elapsed - p.delay;
+      let alpha = 0;
+      let x;
+      let y;
+      let still = true;
+      if (mode === "dissolve") {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        x = p.x;
+        y = p.y;
+        alpha = Math.max(0, 1 - t / LIFE);
+        still = alpha > 0;
+      } else {
+        const e = Math.min(1, t / 0.9);
+        const ease = 1 - Math.pow(1 - e, 3);
+        x = p.ox + (p.tx - p.ox) * ease;
+        y = p.oy + (p.ty - p.oy) * ease;
+        alpha = ease;
+        still = e < 1;
+      }
+      if (still) allDone = false;
+      if (alpha <= 0) continue;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, p.sx, p.sy, p.sw, p.sh, x, y, SIZE, SIZE);
+    }
+    ctx.globalAlpha = 1;
+
+    if (allDone) {
+      raf = null;
+      if (mode === "dissolve") {
+        nextTimer = setTimeout(() => run("reassemble"), 550);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        img.style.opacity = "1";
+        mode = "idle";
+        if (loop) nextTimer = setTimeout(() => run("dissolve"), 900);
+      }
+      return;
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function run(newMode) {
+    if (!ready()) return;
+    clearTimeout(nextTimer);
+    resize();
+    mode = newMode;
+    elapsed = 0;
+    last = performance.now();
+    if (newMode === "dissolve") {
+      build(true);
+      img.style.opacity = "0";
+    } else {
+      build(false);
+    }
+    if (!raf) raf = requestAnimationFrame(frame);
+  }
+
+  return {
+    cycle() {
+      loop = false;
+      run("dissolve");
+    },
+    startLoop() {
+      loop = true;
+      if (mode === "idle") run("dissolve");
+    },
+    stopLoop() {
+      loop = false;
+    },
+  };
+}
+
+const slides = Array.from(document.querySelectorAll("#carousel .slide"));
+const dotsWrap = $("carDots");
+const carousel = $("carousel");
+const INTERVAL = 5500;
+
+let current = 0;
+let autoTimer = null;
+
+slides.forEach((_, i) => {
+  const dot = document.createElement("button");
+  dot.className = "car-dot" + (i === 0 ? " active" : "");
+  dot.setAttribute("aria-label", `Ir para o banner ${i + 1}`);
+  dot.addEventListener("click", () => goTo(i, true));
+  dotsWrap.appendChild(dot);
+});
+const dots = Array.from(dotsWrap.children);
+
+function goTo(i, manual = false) {
+  current = (i + slides.length) % slides.length;
+  slides.forEach((s, idx) => s.classList.toggle("active", idx === current));
+  dots.forEach((d, idx) => d.classList.toggle("active", idx === current));
+  if (slides[current].dataset.slide === "2") particleBanner?.cycle();
+  if (manual) restartAuto();
+}
+
+function restartAuto() {
+  clearInterval(autoTimer);
+  if (!REDUCED_MOTION) autoTimer = setInterval(() => goTo(current + 1), INTERVAL);
+}
+
+$("carPrev").addEventListener("click", () => goTo(current - 1, true));
+$("carNext").addEventListener("click", () => goTo(current + 1, true));
+
+carousel.addEventListener("pointerenter", () => clearInterval(autoTimer));
+carousel.addEventListener("pointerleave", restartAuto);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearInterval(autoTimer);
+  else restartAuto();
+});
+
+let particleBanner = null;
+const stage = $("particleStage");
+const shoeImg = $("particleShoe");
+if (stage && shoeImg && !REDUCED_MOTION) {
+  particleBanner = createDisintegrator(stage, shoeImg, { size: 12 });
+  stage.closest(".slide").addEventListener("pointerenter", () => particleBanner.startLoop());
+  stage.closest(".slide").addEventListener("pointerleave", () => particleBanner.stopLoop());
+  shoeImg.addEventListener("load", () => {}, { once: true });
+}
 
 loadConfig();
 renderProducts();
 renderCart();
+restartAuto();
