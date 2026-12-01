@@ -660,7 +660,7 @@ function createParticleShoe(stage) {
   let height = 0;
 
   const SHOE_PATH = new Path2D(
-    "M 10 76 C 7 71 9 65 20 62 C 36 58 52 55 66 50 C 80 45 88 40 96 36 C 104 32 112 29 122 28 C 130 27 136 25 140 21 C 146 16 156 15 164 19 C 173 23 179 31 181 40 C 183 50 183 60 182 68 L 182 72 Q 182 80 174 80 L 22 80 Q 10 80 10 76 Z"
+    "M 10 78 C 6 70 10 63 22 59 C 40 53 56 49 70 44 C 84 39 94 33 103 29 C 111 25 121 22 130 21 C 136 20 141 17 145 13 C 150 9 158 9 163 13 C 167 17 168 22 170 26 C 176 33 184 42 187 52 C 190 60 191 68 191 76 Q 191 84 184 84 L 18 84 Q 10 84 10 78 Z"
   );
 
   function resize() {
@@ -694,21 +694,31 @@ function createParticleShoe(stage) {
     c.save();
     c.clip(SHOE_PATH);
     c.fillStyle = "#ff0000";
-    c.fillRect(5, 70, 190, 14);
+    c.fillRect(5, 72, 190, 14);
     c.strokeStyle = "#00ff00";
     c.lineWidth = 5.5;
     c.beginPath();
-    c.moveTo(150, 58);
+    c.moveTo(148, 60);
     c.quadraticCurveTo(105, 52, 72, 45);
     c.stroke();
     c.strokeStyle = "#0000ff";
-    c.lineWidth = 2.4;
-    for (let i = 0; i < 5; i++) {
+    c.lineWidth = 2.2;
+    for (let i = 0; i < 6; i++) {
       c.beginPath();
-      c.moveTo(92 + i * 9.5, 32 + i * 3.2);
-      c.lineTo(106 + i * 9.5, 42 + i * 3.2);
+      c.moveTo(88 + i * 9, 30 + i * 2.5);
+      c.lineTo(100 + i * 9, 38 + i * 2.5);
       c.stroke();
     }
+    c.strokeStyle = "#ff00ff";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(46, 84);
+    c.quadraticCurveTo(28, 72, 34, 58);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(172, 84);
+    c.quadraticCurveTo(178, 60, 166, 38);
+    c.stroke();
     c.restore();
     c.restore();
 
@@ -729,13 +739,17 @@ function createParticleShoe(stage) {
         let key;
         let color;
         let radius;
-        if (r > 200 && g < 80) {
+        if (r > 200 && b > 200 && g < 120) {
+          key = "edge";
+          color = "#caa25c";
+          radius = 2;
+        } else if (r > 200 && g < 80) {
           key = "sole";
-          color = "rgba(238, 233, 224, 0.85)";
+          color = "rgba(232, 226, 214, 0.9)";
           radius = 1.5;
         } else if (g > 200 && r < 80) {
           key = "stripe";
-          color = "#e9c684";
+          color = "#d6b36a";
           radius = 2.4;
         } else if (b > 200) {
           key = "lace";
@@ -744,7 +758,7 @@ function createParticleShoe(stage) {
         } else {
           const tone = Math.floor(Math.random() * 6);
           key = "up" + tone;
-          color = ["#e8c98a", "#d9b26a", "#c99a54", "#b3854a", "#a0743c", "#8a6132"][tone];
+          color = ["#e3c48d", "#d4ad72", "#c1975c", "#aa814a", "#946c3d", "#7d5a30"][tone];
           radius = 1.7;
         }
 
