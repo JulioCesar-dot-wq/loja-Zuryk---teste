@@ -687,7 +687,9 @@ function createParticleShoe(stage) {
     const tx = (width - 200 * s) / 2;
     const ty = (height - 100 * s) / 2 + height * 0.07;
     c.save();
-    c.translate(tx, ty);
+    c.translate(tx + 100 * s, ty + 50 * s);
+    c.rotate(0.11);
+    c.translate(-100 * s, -50 * s);
     c.scale(s, s);
 
     c.fillStyle = "#ffffff";
@@ -748,7 +750,7 @@ function createParticleShoe(stage) {
           radius = 1.6;
         } else if (r > 200 && g < 80) {
           key = "sole";
-          color = "rgba(232, 226, 214, 0.9)";
+          color = "rgba(238, 214, 160, 0.95)";
           radius = 1.2;
         } else if (g > 200 && r < 80) {
           key = "stripe";
@@ -756,13 +758,18 @@ function createParticleShoe(stage) {
           radius = 1.9;
         } else if (b > 200) {
           key = "lace";
-          color = "rgba(255, 255, 255, 0.95)";
+          color = "#f2dcab";
           radius = 1.1;
         } else {
           const tone = Math.floor(Math.random() * 6);
           key = "up" + tone;
           color = ["#e3c48d", "#d4ad72", "#c1975c", "#aa814a", "#946c3d", "#7d5a30"][tone];
           radius = 1.35;
+          if (Math.random() < 0.055) {
+            key = "spark" + Math.floor(Math.random() * 3);
+            color = "#f6e3b0";
+            radius = 1.6;
+          }
         }
 
         const p = {
@@ -789,36 +796,6 @@ function createParticleShoe(stage) {
       }
     }
 
-    const sx = tx + 186 * s;
-    const syBase = ty + 52 * s;
-    const trailLen = Math.max(40, (width - sx) * 0.92);
-    const trailN = Math.round(Math.min(340, trailLen / 1.4));
-    for (let i = 0; i < trailN; i++) {
-      const t = Math.random();
-      const spread = 5 + t * 36;
-      const p = {
-        hx: sx + t * trailLen,
-        hy: syBase + Math.sin(t * 5) * 9 * t + (Math.random() - 0.5) * spread,
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-        phase: Math.random() * TAU,
-        radius: Math.max(0.6, 0.7 + Math.random() * (1.5 - t * 0.7)),
-        key: "trail",
-        color: `rgba(212, 175, 106, ${(0.75 - t * 0.55).toFixed(2)})`,
-      };
-      p.x = p.hx;
-      p.y = p.hy;
-      particles.push(p);
-      let tl = bucketMap.get(p.key);
-      if (!tl) {
-        tl = [];
-        bucketMap.set(p.key, tl);
-      }
-      tl.push(p);
-    }
-
     buckets = Array.from(bucketMap.values());
   }
 
@@ -832,9 +809,8 @@ function createParticleShoe(stage) {
     ctx.clearRect(0, 0, width, height);
 
     for (const p of particles) {
-      const amp = p.key === "trail" ? 2.6 : 1.6;
-      const bx = p.hx + Math.sin(time * 1.4 + p.phase) * amp;
-      const by = p.hy + Math.cos(time * 1.1 + p.phase * 1.7) * amp;
+      const bx = p.hx + Math.sin(time * 1.4 + p.phase) * 1.6;
+      const by = p.hy + Math.cos(time * 1.1 + p.phase * 1.7) * 1.6;
 
       p.vx += (bx - p.x) * 0.03;
       p.vy += (by - p.y) * 0.03;
@@ -858,6 +834,11 @@ function createParticleShoe(stage) {
     }
 
     for (const list of buckets) {
+      const k = list[0].key;
+      if (k.startsWith("spark")) {
+        const si = +k.slice(5) || 0;
+        ctx.globalAlpha = 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(time * 2.6 + si * 2.1));
+      }
       ctx.fillStyle = list[0].color;
       ctx.beginPath();
       for (const p of list) {
@@ -866,6 +847,7 @@ function createParticleShoe(stage) {
         ctx.arc(p.x, p.y, r, 0, TAU);
       }
       ctx.fill();
+      ctx.globalAlpha = 1;
     }
   }
 
