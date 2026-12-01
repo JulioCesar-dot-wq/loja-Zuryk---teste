@@ -660,7 +660,7 @@ function createParticleShoe(stage) {
   let height = 0;
 
   const SHOE_PATH = new Path2D(
-    "M 10 78 C 6 70 10 63 22 59 C 40 53 56 49 70 44 C 84 39 94 33 103 29 C 111 25 121 22 130 21 C 136 20 141 17 145 13 C 150 9 158 9 163 13 C 167 17 168 22 170 26 C 176 33 184 42 187 52 C 190 60 191 68 191 76 Q 191 84 184 84 L 18 84 Q 10 84 10 78 Z"
+    "M 8 76 C 6 69 11 63 23 59 C 36 55 50 50 64 45 C 78 40 90 34 101 30 C 107 27 113 25 119 26 C 125 27 128 32 133 35 C 138 38 144 33 149 27 C 155 21 163 19 169 23 C 179 29 185 41 188 53 C 190 61 191 69 191 77 Q 191 84 184 84 L 15 84 Q 8 84 8 76 Z"
   );
 
   function resize() {
@@ -694,30 +694,30 @@ function createParticleShoe(stage) {
     c.save();
     c.clip(SHOE_PATH);
     c.fillStyle = "#ff0000";
-    c.fillRect(5, 72, 190, 14);
+    c.fillRect(4, 73, 192, 12);
     c.strokeStyle = "#00ff00";
     c.lineWidth = 5.5;
     c.beginPath();
-    c.moveTo(148, 60);
-    c.quadraticCurveTo(105, 52, 72, 45);
+    c.moveTo(152, 66);
+    c.quadraticCurveTo(104, 54, 62, 48);
     c.stroke();
     c.strokeStyle = "#0000ff";
     c.lineWidth = 2.2;
     for (let i = 0; i < 6; i++) {
       c.beginPath();
-      c.moveTo(88 + i * 9, 30 + i * 2.5);
-      c.lineTo(100 + i * 9, 38 + i * 2.5);
+      c.moveTo(70 + i * 8, 44 - i * 2.5);
+      c.lineTo(80 + i * 8, 38 - i * 2.5);
       c.stroke();
     }
     c.strokeStyle = "#ff00ff";
     c.lineWidth = 3;
     c.beginPath();
-    c.moveTo(46, 84);
-    c.quadraticCurveTo(28, 72, 34, 58);
+    c.moveTo(38, 84);
+    c.quadraticCurveTo(18, 72, 25, 58);
     c.stroke();
     c.beginPath();
-    c.moveTo(172, 84);
-    c.quadraticCurveTo(178, 60, 166, 38);
+    c.moveTo(178, 84);
+    c.quadraticCurveTo(184, 58, 170, 30);
     c.stroke();
     c.restore();
     c.restore();

@@ -14,14 +14,16 @@
   --muted-dark: #a39d90;
   --line: rgba(14, 13, 11, 0.14);
   --line-dark: rgba(244, 241, 234, 0.12);
-  --gold: #b08d57;
-  --gold-2: #c9a86a;
+  --gold: #bb914f;
+  --gold-2: #d9b878;
   --gold-3: #8a6a3c;
-  --gold-grad: linear-gradient(120deg, #d4b478 0%, #b08d57 55%, #8a6a3c 100%);
-  --bronze: #b08d57;
-  --bronze-2: #c9a86a;
+  --gold-grad: linear-gradient(120deg, #e2c386 0%, #bb914f 55%, #8a6a3c 100%);
+  --bronze: #bb914f;
+  --bronze-2: #d9b878;
   --bronze-3: #8a6a3c;
-  --bronze-grad: linear-gradient(120deg, #d4b478 0%, #b08d57 55%, #8a6a3c 100%);
+  --bronze-grad: linear-gradient(120deg, #e2c386 0%, #bb914f 55%, #8a6a3c 100%);
+  --emerald: #1c3a2d;
+  --emerald-2: #2a5240;
   --green: #2e6b45;
   --amber: #9c7a2f;
   --wa: #25d366;
@@ -46,8 +48,8 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
 
 /* ===== Faixa de aviso ===== */
 .notice-bar {
-  background: var(--black);
-  color: #cfc7b8;
+  background: var(--emerald);
+  color: #e9e2d2;
   font-size: 0.62rem;
   font-weight: 400;
   text-align: center;
@@ -66,15 +68,15 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
   align-items: center;
   gap: 10px;
   padding: 16px 5vw;
-  background: rgba(244, 241, 234, 0.94);
+  background: rgba(14, 13, 11, 0.95);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-dark);
 }
 .menu-btn {
   justify-self: start;
   background: none;
   border: none;
-  color: var(--black);
+  color: var(--ivory);
   font-size: 1.4rem;
   cursor: pointer;
   display: block;
@@ -94,30 +96,30 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
   font-weight: 400;
   letter-spacing: 0.42em;
   font-size: 1.05rem;
-  color: var(--black);
+  color: var(--ivory);
 }
 .topbar-actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
 .ig-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--ink);
+  color: #d8d2c4;
   text-decoration: none;
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-dark);
   border-radius: 2px;
   padding: 9px 13px;
 }
-.ig-btn:hover { border-color: var(--gold); color: var(--gold-3); }
+.ig-btn:hover { border-color: var(--gold-2); color: var(--gold-2); }
 .cart-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   background: none;
-  border: 1px solid var(--line);
-  color: var(--black);
+  border: 1px solid var(--line-dark);
+  color: var(--ivory);
   border-radius: 2px;
   padding: 9px 14px;
   font-weight: 400;
@@ -129,8 +131,8 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
 }
 .cart-btn:hover { border-color: var(--gold); }
 .cart-count {
-  background: var(--black);
-  color: var(--gold-2);
+  background: var(--gold-grad);
+  color: var(--black);
   font-weight: 500;
   border-radius: 999px;
   min-width: 21px;
@@ -147,12 +149,12 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
   flex-direction: column;
   gap: 2px;
   padding: 10px 5vw 18px;
-  background: var(--ivory);
-  border-bottom: 1px solid var(--line);
+  background: var(--black);
+  border-bottom: 1px solid var(--line-dark);
 }
 .nav.open { display: flex; }
 .nav a {
-  color: var(--ink);
+  color: #cfc7b8;
   text-decoration: none;
   font-size: 0.78rem;
   letter-spacing: 0.22em;
@@ -168,14 +170,14 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
     justify-content: center;
     gap: 40px;
     padding: 13px 5vw;
-    background: var(--ivory);
+    background: var(--black);
     position: sticky;
     top: 71px;
     z-index: 39;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-dark);
   }
   .nav a { border: none; padding: 2px; }
-  .nav a:hover { color: var(--gold-3); }
+  .nav a:hover { color: var(--gold-2); }
 }
 
 /* ===== Botões ===== */
@@ -197,8 +199,8 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
   transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
 .btn:hover { filter: none; transform: none; }
-.btn-bronze { background: var(--black); color: var(--ivory); }
-.btn-bronze:hover { background: var(--gold-3); color: var(--ivory); }
+.btn-bronze { background: var(--gold-grad); color: var(--black); }
+.btn-bronze:hover { background: var(--gold-2); color: var(--black); }
 .btn-outline { background: transparent; color: var(--ivory); border: 1px solid rgba(244, 241, 234, 0.45); }
 .btn-outline:hover { border-color: var(--gold-2); color: var(--gold-2); }
 .btn-outline-dark { background: transparent; color: var(--ink); border: 1px solid var(--line); }
@@ -262,8 +264,8 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
 .hero-benefit strong { display: block; font-size: 0.88rem; font-weight: 400; letter-spacing: 0.08em; }
 .hero-benefit span { color: var(--muted-dark); font-size: 0.78rem; letter-spacing: 0.06em; }
 .hero-ship-tag {
-  background: var(--gold-grad);
-  color: var(--black);
+  background: var(--emerald);
+  color: var(--ivory);
   font-weight: 500;
   font-size: 0.64rem;
   letter-spacing: 0.2em;
