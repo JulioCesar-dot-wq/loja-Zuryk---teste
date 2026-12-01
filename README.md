@@ -17,7 +17,8 @@ App web mínimo que combina:
 # 1. instalar dependências
 npm install
 
-# 2. configurar as variáveis de ambiente
+# 2. configurar as variáveis de ambiente (opcional: sem a chave o site abre,
+#    mas o assistente de chat fica desativado)
 cp .env.example .env
 #   edite o .env e coloque sua chave: MISTRAL_API_KEY=...
 
@@ -28,6 +29,17 @@ npm start          # servidor simples
 ```
 
 Abra **http://localhost:3000**.
+
+### Ver sem instalar nada (GitHub Codespaces)
+
+1. Na página do repositório no GitHub, clique no botão verde **Code**
+2. Aba **Codespaces** → **Create codespace**
+3. No terminal que abrir, rode `npm install` e depois `npm run dev`
+4. Quando aparecer a notificação "Open in browser", clique nela
+
+> O chat fica desativado até você criar uma chave em
+> [console.mistral.ai/api-keys](https://console.mistral.ai/api-keys/),
+> colar no arquivo `.env` (`code .env` abre o arquivo) e reiniciar com `npm run dev`.
 
 ## Estrutura
 

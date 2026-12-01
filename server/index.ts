@@ -14,11 +14,12 @@ const {
 } = process.env;
 
 if (!MISTRAL_API_KEY) {
-  console.error("Defina MISTRAL_API_KEY no arquivo .env antes de iniciar.");
-  process.exit(1);
+  console.warn(
+    "⚠️  MISTRAL_API_KEY não configurada: o site abre normalmente, mas o assistente de chat ficará desativado."
+  );
 }
 
-const mistral = new Mistral({ apiKey: MISTRAL_API_KEY });
+const mistral = new Mistral({ apiKey: MISTRAL_API_KEY ?? "" });
 
 const SYSTEM_PROMPT = `Você é o assistente virtual da ${STORE_NAME}, uma loja de tênis.
 Seu papel é ajudar o cliente a escolher o par ideal: pergunte sobre uso (corrida, casual, basquete, skate),
@@ -59,6 +60,13 @@ app.post("/api/chat", async (req, res) => {
 
     if (history.length === 0) {
       return res.status(400).json({ error: "Nenhuma mensagem enviada." });
+    }
+
+    if (!MISTRAL_API_KEY) {
+      return res.status(503).json({
+        error:
+          "O assistente está desativado: configure a MISTRAL_API_KEY no arquivo .env para ativá-lo.",
+      });
     }
 
     const response = await mistral.chat.complete({
