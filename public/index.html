@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zuryk — Encontre o seu par</title>
+  <meta name="description" content="Loja de tênis com assistente inteligente. Escolha o seu par e finalize no WhatsApp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="logo" href="#top">ZUR<span>YK</span></a>
+    <nav class="nav">
+      <a href="#catalogo">Catálogo</a>
+      <a href="#sobre">Sobre</a>
+      <button class="cart-btn" id="cartOpenBtn" aria-label="Abrir sacola">
+        🛍️ <span id="cartCount">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="hero-kicker">Pré-visualização · loja de tênis</p>
+      <h1>O PAR PERFEITO<br /><em>PROCURA POR VOCÊ.</em></h1>
+      <p class="hero-sub">
+        Fale com nosso assistente inteligente, escolha o modelo ideal e finalize a compra
+        direto no WhatsApp. Sem fila, sem burocracia.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#catalogo">Ver catálogo</a>
+        <button class="btn btn-ghost" id="heroChatBtn">Conversar com o assistente</button>
+      </div>
+      <div class="hero-strip" aria-hidden="true">
+        <div class="hero-strip-track">
+          <span>RUNNING ✦ CASUAL ✦ BASQUETE ✦ TRAIL ✦ SKATE ✦ EDIÇÕES LIMITADAS ✦</span>
+          <span>RUNNING ✦ CASUAL ✦ BASQUETE ✦ TRAIL ✦ SKATE ✦ EDIÇÕES LIMITADAS ✦</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalogo">
+      <div class="section-head">
+        <h2>Catálogo</h2>
+        <p>Escolha um par para adicionar à sacola — o checkout abre no WhatsApp.</p>
+      </div>
+      <div class="grid" id="productGrid"></div>
+    </section>
+
+    <section class="about" id="sobre">
+      <div class="about-card">
+        <h2>Sobre a Zuryk</h2>
+        <p>
+          Somos uma loja apaixonada por tênis. Curadoria de modelos para corrida, rua e quadra,
+          atendimento humano pelo WhatsApp e entrega para todo o Brasil.
+          <strong>Este é um layout de prévia</strong>: depois me diga o nome real da loja, as cores,
+          os produtos e o número do WhatsApp que eu personalizo tudo.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Zuryk · prévia de layout</span>
+    <span>Powered by Mistral AI</span>
+  </footer>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Sacola" aria-hidden="true">
+    <div class="cart-head">
+      <h3>Sua sacola</h3>
+      <button class="icon-btn" id="cartCloseBtn" aria-label="Fechar sacola">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="cart-total"><span>Total</span><strong id="cartTotal">R$ 0</strong></div>
+      <button class="btn btn-whatsapp" id="checkoutBtn">Finalizar no WhatsApp</button>
+      <p class="cart-hint">Você será redirecionado para o WhatsApp com o pedido pronto para enviar.</p>
+    </div>
+  </aside>
+
+  <div class="chat-fab" id="chatFab" role="button" tabindex="0" aria-label="Abrir assistente">
+    💬
+  </div>
+
+  <div class="chat-panel" id="chatPanel" aria-hidden="true">
+    <div class="chat-head">
+      <div class="chat-title">
+        <span class="chat-dot"></span>
+        <div>
+          <strong>Assistente Zuryk</strong>
+          <small>online · powered by Mistral</small>
+        </div>
+      </div>
+      <button class="icon-btn" id="chatCloseBtn" aria-label="Fechar chat">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" type="text" placeholder="Ex.: quero um tênis pra correr até R$ 400" autocomplete="off" />
+      <button type="submit" class="chat-send" aria-label="Enviar">➤</button>
+    </form>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
