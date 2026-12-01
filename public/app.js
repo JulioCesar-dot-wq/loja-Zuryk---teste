@@ -666,8 +666,8 @@ function createParticleShoe(stage) {
   function resize() {
     const r = stage.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return;
-    width = r.width;
-    height = r.height;
+    width = Math.round(r.width);
+    height = Math.round(r.height);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -724,7 +724,8 @@ function createParticleShoe(stage) {
     c.restore();
     c.restore();
 
-    const data = c.getImageData(0, 0, width, height).data;
+    const stride = off.width;
+    const data = c.getImageData(0, 0, stride, height).data;
     const SP = Math.max(3, Math.round(Math.sqrt((width * height * 0.5) / 5200)));
 
     const bucketMap = new Map();
@@ -732,7 +733,7 @@ function createParticleShoe(stage) {
 
     for (let y = 0; y < height; y += SP) {
       for (let x = 0; x < width; x += SP) {
-        const idx = (y * width + x) * 4;
+        const idx = (y * stride + x) * 4;
         const r = data[idx];
         const g = data[idx + 1];
         const b = data[idx + 2];
