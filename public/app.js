@@ -92,21 +92,24 @@ function mapCatalogo(rows) {
   return { pronta, encomenda };
 }
 
-let catalogoHash = "";
+let catalogoHash = null;
 function applyCatalogo(rows) {
   const hash = JSON.stringify(rows.map((r) => [r.id, r.atualizado_em, r.preco, r.preco_promo, r.ativo, r.destaque]));
   if (hash === catalogoHash) return false;
   catalogoHash = hash;
   const { pronta, encomenda } = mapCatalogo(rows);
-  if (pronta.length) { PRODUCTS_READY.length = 0; PRODUCTS_READY.push(...pronta); }
-  if (encomenda.length) { PRODUCTS_ORDER.length = 0; PRODUCTS_ORDER.push(...encomenda); }
+  /* A vitrine espelha a gestão: catálogo vazio = vitrine vazia (sem exemplos) */
+  PRODUCTS_READY.length = 0;
+  PRODUCTS_ORDER.length = 0;
+  PRODUCTS_READY.push(...pronta);
+  PRODUCTS_ORDER.push(...encomenda);
   return true;
 }
 
 async function refreshCatalogo(silent = true) {
   try {
     const rows = await fetchCatalogo();
-    if (!Array.isArray(rows) || rows.length === 0) return;
+    if (!Array.isArray(rows)) return;
     if (applyCatalogo(rows)) {
       renderVitrine("pronta");
       renderVitrine("encomenda");
@@ -277,6 +280,11 @@ function renderVitrine(kind) {
   const gridEl = $(kind === "pronta" ? "gridPronta" : "gridEncomenda");
   const moreBtn = $(kind === "pronta" ? "morePronta" : "moreEncomenda");
   const list = kind === "pronta" ? PRODUCTS_READY : PRODUCTS_ORDER;
+  if (list.length === 0) {
+    gridEl.innerHTML = `<p class="catalogo-vazio">A vitrine está sendo preparada pela gestão. Volte em instantes ✨</p>`;
+    moreBtn.hidden = true;
+    return;
+  }
   gridEl.innerHTML = "";
   list.slice(0, visible[kind]).forEach((p) => gridEl.appendChild(productCard(p, kind)));
   const remaining = list.length - visible[kind];

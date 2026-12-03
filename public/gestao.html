@@ -368,7 +368,7 @@ function vtHl(k,v){const c=vtc();S.cfg.vt={...c,hl:{...c.hl,[k]:v}};save()}
 function vtSet(k,v){const c=vtc();c[k]=v;S.cfg.vt=c;save()}
 function vtWa(i,k,v){const c=vtc();c.wa[i]={...c.wa[i],[k]:k=='t'?v.replace(/\D/g,''):v};S.cfg.vt=c;save()}
 function compress(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const out=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);const w=c.toDataURL('image/webp',q);return w.startsWith('data:image/webp')?w:c.toDataURL('image/jpeg',q)};let b;for(const m of[1600,1400,1200,1000,800])for(const q of[.92,.86,.8,.74]){b=out(m,q);if(b.length<=225000){res(b);return}}res(b)};im.src=r.result};r.readAsDataURL(file)})}
-async function upPhoto(id,a,inp){const f=inp.files[0];if(!f)return;const img=await compress(f),k=id+'_'+a,x=S.photos.find(p=>p.id==k);if(x)x.img=img;else S.photos.push({id:k,pid:id,ang:a,img});save();draw()}
+async function upPhoto(id,a,inp){const f=inp.files[0];if(!f)return;const img=await compress(f),k=id+'_'+a,x=S.photos.find(p=>p.id==k);if(x){x.img=img;x.t=Date.now()}else S.photos.push({id:k,pid:id,ang:a,img,t:Date.now()});save();draw()}
 function delPhoto(id,a){S.photos=S.photos.filter(p=>p.id!=id+'_'+a);save();draw()}
 const slot=(id,a,l)=>{const f=S.photos.find(x=>x.id==id+'_'+a);return `<div class="sl"><label class="ph">${f?`<img src="${f.img}" alt="${l}">`:'+'}<small>${l}</small><input type="file" accept="image/*" hidden onchange="upPhoto('${id}','${a}',this)"></label>${f?`<button type="button" class="b s" style="min-height:28px;padding:0 8px" onclick="delPhoto('${id}','${a}')">Remover</button>`:''}</div>`};
 const slots=id=>`<div class="phs">${slot(id,'lat','Lateral')}${slot(id,'fre','Frente')}${slot(id,'cos','Costas')}</div>`;
@@ -456,7 +456,9 @@ async function pubLoja(btn){
     const items=catalog().items,rows=[];
     for(let i=0;i<items.length;i++){
       const it=items[i],fotos=[];
-      for(const a of ['lat','fre','cos']){const u=await upFoto(it.id,a,it.img&&it.img[a]);if(u)fotos.push(u)}
+      // A PRIMEIRA foto enviada vira a capa da vitrine (ordem = hora de envio)
+      const phs=S.photos.filter(x=>x.pid==it.id&&x.ang!='brn'&&x.img).sort((a,b)=>(a.t||0)-(b.t||0));
+      for(const x of phs){const u=await upFoto(it.id,x.ang,x.img);if(u)fotos.push(u)}
       const br=await upFoto(it.id,'brn',it.gift);
       const row={id:it.id,nome:it.name,descricao:'',preco:it.price,preco_promo:it.de||null,disponibilidade:it.type=='pronta'?'pronta_entrega':'sob_encomenda',prazo:it.type=='enc'?String(it.prazo||''):'',selo:'',tamanhos:it.type=='pronta'?Object.keys(it.sizes||{}).map(Number):[],ativo:true,ordem:(i+1)*10,atualizado_em:new Date().toISOString(),destaque:!!it.hl,oferta:it.of||''};
       row.fotos=fotos.length?fotos:[PH_FALLBACK];

@@ -961,3 +961,16 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Vitrine vazia aguardando publicação da gestão */
+.catalogo-vazio {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 48px 0;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a6a3c;
+}
