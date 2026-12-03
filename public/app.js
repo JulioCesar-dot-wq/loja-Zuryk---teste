@@ -167,7 +167,19 @@ const $ = (id) => document.getElementById(id);
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let cart = [];
-let storeConfig = { storeName: "ZURYK", whatsappNumber: "5511999999999" };
+let storeConfig = {
+  storeName: "ZURYK",
+  whatsappNumber: "5599981269154",
+  sellers: [
+    { name: "Júlio César", phone: "5599981269154" },
+    { name: "Daniel", phone: "55999991634741" },
+  ],
+};
+
+function sellerPhone(name) {
+  const s = (storeConfig.sellers || []).find((x) => x.name === name);
+  return (s && s.phone) || storeConfig.whatsappNumber;
+}
 
 const chatMessages = $("chatMessages");
 let chatHistory = [];
@@ -487,7 +499,7 @@ $("checkoutForm").addEventListener("submit", (e) => {
     if (!ok) console.warn("[pedidos] não foi possível gravar no Supabase agora");
   });
 
-  window.open(`https://wa.me/${storeConfig.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${sellerPhone(seller)}?text=${encodeURIComponent(msg)}`, "_blank");
   showToast("Pedido enviado! Converse com o vendedor no WhatsApp 💬");
 });
 

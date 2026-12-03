@@ -10,7 +10,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const {
   MISTRAL_API_KEY,
   PORT = "3000",
-  WHATSAPP_NUMBER = "5511999999999",
+  WHATSAPP_NUMBER = "5599981269154",
+  WHATSAPP_JULIO = WHATSAPP_NUMBER,
+  WHATSAPP_DANIEL = "",
   STORE_NAME = "Zuryk",
   GESTAO_PASS = "zuryk123",
   ADMIN_PASS = GESTAO_PASS,
@@ -115,8 +117,19 @@ app.use((req, res, next) => {
 
 app.use(express.static(path.join(__dirname, "..", "public"), { extensions: ["html"] }));
 
+const SELLER_PHONES: Record<string, string> = {
+  "Júlio César": WHATSAPP_JULIO,
+  ...(WHATSAPP_DANIEL ? { Daniel: WHATSAPP_DANIEL } : {}),
+};
+
 app.get("/api/config", (_req, res) => {
-  res.json({ storeName: STORE_NAME, whatsappNumber: WHATSAPP_NUMBER });
+  res.json({
+    storeName: STORE_NAME,
+    whatsappNumber: WHATSAPP_NUMBER,
+    sellers: Object.entries(SELLER_PHONES)
+      .filter(([, phone]) => phone)
+      .map(([name, phone]) => ({ name, phone })),
+  });
 });
 
 /* Verifica\u00e7\u00e3o da senha do painel do lojista (a senha nunca vai para o navegador) */
