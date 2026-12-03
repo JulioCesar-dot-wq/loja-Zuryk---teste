@@ -387,7 +387,7 @@ return `<h1>Vitrine</h1><div class="alert ok"><b>Como funciona</b><span>O que es
 <div class="wrap"><table><tr><th>Modelo</th><th>Fotos</th><th>Destaque</th><th>Oferta</th><th></th></tr>${S.wish.map(w=>`<tr><td>${esc(w.name)}<br><small>${R(w.price)} · ${esc(w.prazo||c.prazo)}</small></td><td>${slots(w.id)}</td><td>${ck(w.hl,`wSet('${w.id}','hl',this.checked)`)}</td><td><input value="${esc(w.of||'')}" onchange="wSet('${w.id}','of',this.value)"><div style="margin-top:8px">${slot(w.id,'brn','Brinde')}</div></td><td><button class="b s" onclick="delWish('${w.id}')">Remover</button></td></tr>`).join('')||'<tr><td colspan=5>Nenhum tênis com previsão de compra ainda.</td></tr>'}</table></div>
 <h2>3. Atendimento e encomendas</h2><div class="f">${[0,1].map(i=>`<div><label>WhatsApp ${i+1} — nome</label><input value="${esc(c.wa[i].n)}" onchange="vtWa(${i},'n',this.value)"></div><div><label>WhatsApp ${i+1} — número com DDI e DDD</label><input value="${esc(c.wa[i].t)}" placeholder="5599999999999" inputmode="numeric" onchange="vtWa(${i},'t',this.value)"></div>`).join('')}${sl('mode','Como distribuir os pedidos',[['random','Sorteio entre os dois'],['choose','O cliente escolhe'],['first','Sempre no primeiro']])}<div><label>Sinal da encomenda (%)</label><input type="number" min="0" max="100" value="${c.sinal}" onchange="vtSet('sinal',+this.value||0)"></div><div><label>Prazo padrão da encomenda</label><input value="${esc(c.prazo)}" onchange="vtSet('prazo',this.value)"></div></div>
 <h2>4. Layout dos destaques</h2><div class="f"><div><label>Como os destaques aparecem</label><select onchange="vtHl('mode',this.value)">${[['cross','Passando de um lado ao outro (cruzando)'],['one','Passando para um lado só, girando'],['ped','Pedestal estático, flutuando']].map(([a,b])=>`<option value="${a}" ${c.hl.mode==a?'selected':''}>${b}</option>`).join('')}</select></div><div><label>Quantos modelos em destaque</label><select onchange="vtHl('max',+this.value)">${[1,2,3].map(n=>`<option value="${n}" ${c.hl.max==n?'selected':''}>${n}</option>`).join('')}</select></div></div><p style="color:var(--mu)">Aparecem os modelos marcados como Destaque nas tabelas 1 e 2, até o limite escolhido. Com 1 destaque, o modelo aparece sozinho e maior. No pedestal nada se mexe com a rolagem: os tênis ficam flutuando sobre a base.</p>
-<h2>5. Publicar</h2><p style="color:var(--mu)">A vitrine tem hoje ${np} modelo(s) em pronta entrega e ${ne} em encomenda. Clique para gerar o arquivo atualizado e depois publique-o (ou me peça para atualizar o link). Custo e margem nunca vão para a vitrine.</p><button class="b" onclick="genVit()">Gerar arquivo da vitrine</button>`}
+<h2>5. Publicar</h2><p style="color:var(--mu)">A vitrine tem hoje ${np} modelo(s) em pronta entrega e ${ne} em encomenda. Clique para gerar o arquivo atualizado e depois publique-o (ou me peça para atualizar o link). Custo e margem nunca vão para a vitrine.</p><button class="b" onclick="genVit()">Gerar arquivo da vitrine</button> <button class="b" onclick="pubLoja(this)">☁ Publicar na loja (Supabase)</button><span id="pubMsg" style="margin-left:10px;font-size:.85rem"></span>`}
 function log(type,pid,size,qty,ref){S.moves.unshift({id:uid(),d:new Date().toISOString(),type,pid,size,qty,by:S.user,ref})}
 function parseSizes(t){const o={};let sum=0;for(const part of t.split(/[,;\n]+/)){const m=part.trim().match(/^([\w.\/-]+)\s*[:=x]\s*(\d+)$/i);if(!m)continue;o[m[1]]=(o[m[1]]||0)+ +m[2];sum+=+m[2]}return{o,sum}}
 function msg(t,ok){note=`<div class="msg ${ok?'o':'e'}">${esc(t)}</div>`}
@@ -433,6 +433,66 @@ function startSync(){const total=COLS.reduce((a,c)=>a+first[c].docs.length,0);if
 function onCol(c,qs){if(!ready){first[c]=qs;if(Object.keys(first).length==COLS.length+1)startSync();return}const same=qs.docs.length==Object.keys(snap[c]).length&&qs.docs.every(d=>snap[c][d.id]===(d.data()||{}).j);if(same)return;const go=()=>{applyCol(c,qs.docs);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}refresh()};if(pend){const p=later;later=()=>{p&&p();go()}}else go()}
 async function initDB(){try{DB=window.claude?await window.claude.use('db'):null}catch(e){}if(!DB){setSync('Só neste aparelho (sem banco compartilhado)');return}const er=e=>setSync('Sem conexão com o banco ('+((e&&e.code)||'erro')+')');COLS.forEach(c=>DB.collection(c).onSnapshot(qs=>onCol(c,qs),er));DB.doc('cfg/main').onSnapshot(d=>{if(!ready){first.cfg=d;if(Object.keys(first).length==COLS.length+1)startSync()}else if(d.exists){try{const j=d.data().j;if(j!==snap.cfg){snap.cfg=j;S.cfg=JSON.parse(j)}}catch(e){}}},er);setTimeout(()=>{if(!ready)setSync('Sem resposta do banco: dados só neste aparelho')},10000)}
 initDB();
+
+/* ===== Integração com a loja (Supabase) ===== */
+const SUPA='https://otrtqvkrgmrzfaeyjxlz.supabase.co',SUPK='sb_publishable_VuE37GijEQqjFZId15SJTQ_w0GbkIxg',ZYSEC='c18859622c1318d6d3430623e926b0d3';
+const ZYH={'apikey':SUPK,'Authorization':'Bearer '+SUPK,'Content-Type':'application/json','x-zy-gestao':ZYSEC};
+const PH_FALLBACK='https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=900&auto=format&fit=crop';
+async function upFoto(id,ang,img){
+  if(!img)return '';
+  if(/^https?:\/\//i.test(img))return img;
+  try{
+    const blob=await (await fetch(img)).blob();
+    const r=await fetch(SUPA+'/storage/v1/object/produtos/'+id+'_'+ang+'.jpg',{method:'POST',headers:{'apikey':SUPK,'Authorization':'Bearer '+SUPK,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+    if(!r.ok)return '';
+    return SUPA+'/storage/v1/object/public/produtos/'+id+'_'+ang+'.jpg?v='+String(Date.now()).slice(-6);
+  }catch(e){return ''}
+}
+async function pubLoja(btn){
+  if(!S.user)return;
+  const old=btn.textContent;btn.disabled=true;btn.textContent='Publicando\u2026';
+  const pm=document.getElementById('pubMsg');if(pm)pm.textContent='';
+  try{
+    const items=catalog().items,rows=[];
+    for(let i=0;i<items.length;i++){
+      const it=items[i],fotos=[];
+      for(const a of ['lat','fre','cos']){const u=await upFoto(it.id,a,it.img&&it.img[a]);if(u)fotos.push(u)}
+      const br=await upFoto(it.id,'brn',it.gift);
+      const row={id:it.id,nome:it.name,descricao:'',preco:it.price,preco_promo:it.de||null,disponibilidade:it.type=='pronta'?'pronta_entrega':'sob_encomenda',prazo:it.type=='enc'?String(it.prazo||''):'',selo:'',tamanhos:it.type=='pronta'?Object.keys(it.sizes||{}).map(Number):[],ativo:true,ordem:(i+1)*10,atualizado_em:new Date().toISOString(),destaque:!!it.hl,oferta:it.of||''};
+      row.fotos=fotos.length?fotos:[PH_FALLBACK];
+      if(br)row.brinde=br;
+      rows.push(row);
+    }
+    const r=await fetch(SUPA+'/rest/v1/catalogo?on_conflict=id',{method:'POST',headers:{'apikey':SUPK,'Authorization':'Bearer '+SUPK,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal','x-zy-gestao':ZYSEC},body:JSON.stringify(rows)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const okm='\u2714 Publicado: '+rows.length+' modelo(s). A loja atualiza em at\u00e9 60 segundos.';
+    if(pm)pm.textContent=okm;msg(okm,1);
+  }catch(e){const em='\u2716 Erro ao publicar ('+e.message+')';if(pm)pm.textContent=em;msg(em,0)}
+  btn.disabled=false;btn.textContent=old;draw();
+}
+async function pullPedidos(){
+  if(!S.user)return;
+  try{
+    const r=await fetch(SUPA+'/rest/v1/pedidos?select=*&order=criado_em.desc&limit=50',{headers:{'apikey':SUPK,'Authorization':'Bearer '+SUPK,'x-zy-gestao':ZYSEC}});
+    if(!r.ok)return;
+    const list=await r.json();
+    S.imported=S.imported||[];let novos=0;
+    list.slice().reverse().forEach(p=>{
+      if(S.imported.includes(p.id))return;
+      const itens=Array.isArray(p.itens)?p.itens:[];
+      if(!itens.length)return;
+      itens.forEach(it=>{
+        S.sales.unshift({id:uid(),n:S.sales.length+1,d:today(),pid:'',name:(it&&it.nome)||'Pedido da loja',size:(it&&it.tamanho!=null?String(it.tamanho):'-'),qty:(it&&it.qtd)||1,cost:0,kit:{},sub:+((it&&it.preco)||0),dsc:0,ent:0,total:+(p.total||0),cli:p.cliente||'',tel:p.telefone||'',addr:[p.rua,p.bairro].filter(Boolean).join(', '),pay:p.pagamento||'',fee:0,feeV:0,rpv:+(p.total||0),np:'',st:'Pendente',by:'Loja'+(p.vendedor?' \u2022 '+p.vendedor:'')});
+        novos++;
+      });
+      S.imported.push(p.id);
+    });
+    if(S.imported.length>500)S.imported=S.imported.slice(-500);
+    if(novos){log('Pedido da loja','','',0,'importado automaticamente da loja');save()}
+  }catch(e){}
+}
+setInterval(pullPedidos,60000);
+
 let aiCand=[];
 function skuGen(brand,name){const w=s=>(s||'').normalize('NFD').replace(/[^\w ]/g,'').toUpperCase(),b=w(brand).replace(/ /g,'').slice(0,3)||'ZUR',m=w(name).split(' ').filter(x=>x&&w(brand).indexOf(x)<0).map(x=>x.slice(0,3)).join('').slice(0,6)||'PRD';let n=1,s;do{s=b+'-'+m+'-'+String(n).padStart(3,'0');n++}while(S.products.some(p=>p.sku.toLowerCase()==s.toLowerCase()));return s}
 async function aiFind(){const q=$('#aiN').value.trim(),o=$('#aiR');if(!q)return;let sm=null;try{sm=window.claude?await window.claude.use('sample'):null}catch(e){}if(!sm){o.innerHTML='<div class="msg e">IA indisponível aqui. Abra a página publicada no claude.ai.</div>';return}o.textContent='Identificando…';
@@ -496,7 +556,7 @@ const row=m=>{const p=price(un,m,c.fee);return `<tr><td>${m}%</td><td>${R(p)}</t
 return `<h1>Precificação</h1><div class="f">${[['cost','Custo unitário'],['fr','Frete total'],['n','Qtd. do lote'],['extra','Extras por unidade (sacola, adesivo, combustível…)'],['m','Margem desejada %'],['fee','Taxas de pagamento %']].map(([k,l])=>`<div><label>${l}</label><input type="number" step="0.01" value="${c[k]}" onchange="calc.${k}=+this.value||0;draw()"></div>`).join('')}</div>
 <div class="grid"><div class="card"><small>Custo real unitário</small><b>${R(un)}</b></div><div class="card"><small>Frete por unidade</small><b>${R(c.fr/c.n)}</b></div><div class="card"><small>Preço sugerido</small><b>${isNaN(pv)?'margem + taxas ≥ 100%':R(pv)}</b></div><div class="card"><small>Lucro por unidade</small><b>${R(pv-un-pv*c.fee/100)}</b></div><div class="card"><small>Lucro do lote</small><b>${R((pv-un-pv*c.fee/100)*c.n)}</b></div></div>
 <p style="color:var(--mu)">Preço = custo ÷ (1 − margem − taxas). Margem sobre o preço de venda, não sobre o custo.</p><h2>Simulação de margens</h2><div class="wrap"><table><tr><th>Margem</th><th>Preço</th><th>Lucro/un</th></tr>${[20,30,40,50].map(row).join('')}</table></div>`}
-const STS=['Novo pedido','Pagamento pendente','Pagamento confirmado','Separando mercadoria','Saiu para entrega','Entregue','Cancelado','Devolvido'];const REV=['Cancelado','Devolvido'];
+const STS=['Pendente','Novo pedido','Pagamento pendente','Pagamento confirmado','Separando mercadoria','Saiu para entrega','Entregue','Cancelado','Devolvido'];const REV=['Cancelado','Devolvido'];
 function sales(){return `<h1>Vendas</h1>${rcBox()}<form id="vf" oninput="vSum()" onsubmit="addSale(event)"><div class="f"><div><label>Produto*</label><select name="p" id="vp" onchange="vFill()" required>${S.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.sku)}</option>`).join('')}</select></div><div><label>Numeração disponível*</label><select name="z" id="vz" onchange="vSz()" required></select></div><div><label>Qtd*</label><input name="q" id="vq" type="number" min="1" value="1" required></div><div><label>Desconto (R$)</label><input name="d" type="number" step="0.01" min="0" value="0"></div><div><label>Cliente*</label><input name="c" required></div><div><label>Telefone</label><input name="t"></div><div><label>Endereço</label><input name="a"></div><div><label>Custo da entrega (R$)</label><input name="e" type="number" step="0.01" min="0" value="0"></div><div><label>Entrega</label><select name="ec"><option value="1">Cobrar do cliente</option><option value="0">Frete grátis (a loja paga)</option></select></div><div><label>Pagamento</label><select name="pg"><option>Pix</option><option>Dinheiro</option><option>Cartão de débito</option><option>Cartão de crédito</option></select></div><div><label>Parcelas (crédito)</label><select name="np">${Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}x</option>`).join('')}</select></div><div><label>Bandeira</label><select name="bd"><option value="vm">Visa / Mastercard</option><option value="el">Elo / Amex / Hiper</option></select></div><div><label>Taxa da maquininha</label><select name="rp"><option value="0">Eu absorvo (não repasso)</option><option value="1">Repassar ao cliente</option></select></div></div><div id="vsum" class="sum"></div><button class="b">Registrar venda</button></form>${note}
 <h2>Pedidos</h2><div class="wrap"><table><tr><th>#</th><th>Cliente</th><th>Produto</th><th>Nº</th><th>Total</th><th>Status</th></tr>${S.sales.map(s=>`<tr><td>${s.n}<br><button class="b s" onclick="rcp('${s.id}')">Comprovante</button></td><td>${esc(s.cli)}<br><small>${esc(s.tel)} ${esc(s.addr)}</small></td><td>${esc(s.name)} ×${s.qty}</td><td>${esc(s.size)}</td><td>${R(s.total)}<br><small>${esc(s.pay)}${s.feeV?' · taxa '+R(s.feeV):''}</small></td><td><select onchange="setSt('${s.id}',this.value)">${STS.map(x=>`<option ${x==s.st?'selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`}
 function addSale(e){e.preventDefault();const f=new FormData(e.target),p=S.products.find(x=>x.id==f.get('p')),z=f.get('z').trim(),qn=parseInt(f.get('q'));

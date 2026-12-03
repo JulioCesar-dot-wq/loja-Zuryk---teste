@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { Mistral } from "@mistralai/mistralai";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -11,7 +12,20 @@ const {
   PORT = "3000",
   WHATSAPP_NUMBER = "5511999999999",
   STORE_NAME = "Zuryk",
+  GESTAO_PASS = "zuryk123",
+  ADMIN_PASS = GESTAO_PASS,
 } = process.env;
+
+if (process.env.GESTAO_PASS === undefined) {
+  console.warn(
+    "\u26a0\ufe0f  GESTAO_PASS n\u00e3o configurada: usando senha provis\u00f3ria. Configure no .env antes de publicar."
+  );
+}
+
+const gestaoToken = crypto
+  .createHash("sha256")
+  .update(`${GESTAO_PASS}|zuryk-gestao|v1`)
+  .digest("hex");
 
 if (!MISTRAL_API_KEY) {
   console.warn(
@@ -44,10 +58,73 @@ ${[
 
 const app = express();
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "..", "public")));
+
+/* ===== Porteiro da gestão (senha fica SÓ no servidor) ===== */
+const GESTAO_PATHS = ["/gestao", "/gestao.html"];
+
+function isAutenticado(req: express.Request): boolean {
+  const cookies = String(req.headers.cookie || "");
+  const m = cookies.match(/(?:^|;\s*)zy_gestao=([a-f0-9]{64})/);
+  return !!m && m[1] === gestaoToken;
+}
+
+function loginHtml(erro = false): string {
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZURYK \u2022 Acesso restrito</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e0d0b;color:#f4f1ea;font-family:Jost,sans-serif}
+.box{width:min(92vw,380px);padding:44px 36px;border:1px solid rgba(187,145,79,.35);border-radius:2px;background:#14120e;text-align:center}
+.mark{display:inline-flex;width:52px;height:52px;align-items:center;justify-content:center;border:1px solid #bb914f;color:#d9b878;font-family:"Cormorant Garamond",serif;font-size:1.5rem;letter-spacing:.05em}
+h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:1.7rem;margin:18px 0 4px;letter-spacing:.02em}
+p{color:#9b948a;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 26px}
+input{width:100%;padding:13px 14px;background:#0e0d0b;border:1px solid rgba(187,145,79,.35);border-radius:2px;color:#f4f1ea;font-family:inherit;font-size:.95rem;text-align:center;letter-spacing:.14em}
+button{width:100%;margin-top:14px;padding:13px;background:linear-gradient(135deg,#d9b878,#bb914f 55%,#8a6a3c);border:0;border-radius:2px;color:#14120e;font-family:inherit;font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;cursor:pointer}
+.err{color:#e08a7a;font-size:.8rem;margin-top:12px;min-height:1em}
+</style></head><body><form class="box" method="POST" action="/gestao">
+<div class="mark">ZY</div><h1>ZURYK Gest\u00e3o</h1><p>Acesso restrito aos s\u00f3cios</p>
+<input type="password" name="senha" placeholder="Senha" required autofocus>
+<button>Entrar</button><div class="err">${erro ? "Senha incorreta." : ""}</div>
+</form></body></html>`;
+}
+
+app.use((req, res, next) => {
+  const pathOnly = req.path.replace(/\/+$/, "").toLowerCase();
+  if (!GESTAO_PATHS.includes(pathOnly)) return next();
+
+  if (req.method === "GET") {
+    if (isAutenticado(req)) return next();
+    return res.status(401).type("html").send(loginHtml(false));
+  }
+
+  if (req.method === "POST") {
+    const senha = String(req.body?.senha ?? "");
+    if (senha !== GESTAO_PASS) {
+      return res.status(401).type("html").send(loginHtml(true));
+    }
+    res.setHeader(
+      "Set-Cookie",
+      `zy_gestao=${gestaoToken}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 30}`
+    );
+    return res.redirect("/gestao");
+  }
+
+  return res.status(405).end();
+});
+
+app.use(express.static(path.join(__dirname, "..", "public"), { extensions: ["html"] }));
 
 app.get("/api/config", (_req, res) => {
   res.json({ storeName: STORE_NAME, whatsappNumber: WHATSAPP_NUMBER });
+});
+
+/* Verifica\u00e7\u00e3o da senha do painel do lojista (a senha nunca vai para o navegador) */
+app.post("/api/admin/verify", (req, res) => {
+  const senha = String(req.body?.senha ?? "");
+  if (senha.length > 0 && senha === ADMIN_PASS) {
+    return res.json({ ok: true });
+  }
+  return res.status(401).json({ ok: false });
 });
 
 app.post("/api/chat", async (req, res) => {

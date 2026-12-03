@@ -1,5 +1,7 @@
 const IMG = (id, w = 900) =>
-  `https://images.unsplash.com/photo-${id}?q=80&w=${w}&auto=format&fit=crop`;
+  String(id).startsWith("http")
+    ? id
+    : `https://images.unsplash.com/photo-${id}?q=80&w=${w}&auto=format&fit=crop`;
 
 const SIZES = [38, 39, 40, 41, 42, 43, 44];
 
@@ -39,8 +41,123 @@ const POLICIES = {
 };
 
 const SELLERS = ["Júlio César", "Daniel"];
-const ADMIN_PASS = "zuryk123";
 const PAGE_SIZE = 6;
+
+/* ===== Supabase: catálogo da gestão + gravação de pedidos ===== */
+const SUPA_URL = "https://otrtqvkrgmrzfaeyjxlz.supabase.co";
+const SUPA_KEY = "sb_publishable_VuE37GijEQqjFZId15SJTQ_w0GbkIxg";
+const SUPA_HEADERS = { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` };
+const DEFAULT_DESC = "Selecionado no padrão ZURYK de qualidade, com garantia de 90 dias.";
+
+async function fetchCatalogo() {
+  const res = await fetch(
+    `${SUPA_URL}/rest/v1/catalogo?ativo=eq.true&order=ordem.asc.nullslast&select=*`,
+    { headers: SUPA_HEADERS }
+  );
+  if (!res.ok) throw new Error(`catálogo indisponível (${res.status})`);
+  return res.json();
+}
+
+function mapCatalogo(rows) {
+  const pronta = [];
+  const encomenda = [];
+  rows.forEach((r, idx) => {
+    const fotos = Array.isArray(r.fotos) ? r.fotos.filter(Boolean) : [];
+    if (!fotos.length) return;
+    const preco = Number(r.preco) || 0;
+    const promo = Number(r.preco_promo) || 0;
+    let price = preco;
+    let oldPrice = null;
+    if (promo > 0 && promo !== preco) {
+      if (promo > preco) oldPrice = promo;
+      else { price = promo; oldPrice = preco; }
+    }
+    const prazoTxt = r.prazo ? String(r.prazo).trim() : "";
+    const p = {
+      id: r.id,
+      name: r.nome,
+      desc: r.descricao || DEFAULT_DESC,
+      price,
+      oldPrice,
+      offer: r.oferta || "",
+      featured: !!r.destaque,
+      brinde: !!r.brinde,
+      sizes: Array.isArray(r.tamanhos) ? r.tamanhos.map(Number).filter(Boolean) : [],
+      photos: fotos,
+      prazo: prazoTxt ? (/dia/i.test(prazoTxt) ? prazoTxt : `até ${prazoTxt} dias`) : "",
+      _ordem: Number(r.ordem) || idx + 1,
+    };
+    (r.disponibilidade === "sob_encomenda" ? encomenda : pronta).push(p);
+  });
+  return { pronta, encomenda };
+}
+
+let catalogoHash = "";
+function applyCatalogo(rows) {
+  const hash = JSON.stringify(rows.map((r) => [r.id, r.atualizado_em, r.preco, r.preco_promo, r.ativo, r.destaque]));
+  if (hash === catalogoHash) return false;
+  catalogoHash = hash;
+  const { pronta, encomenda } = mapCatalogo(rows);
+  if (pronta.length) { PRODUCTS_READY.length = 0; PRODUCTS_READY.push(...pronta); }
+  if (encomenda.length) { PRODUCTS_ORDER.length = 0; PRODUCTS_ORDER.push(...encomenda); }
+  return true;
+}
+
+async function refreshCatalogo(silent = true) {
+  try {
+    const rows = await fetchCatalogo();
+    if (!Array.isArray(rows) || rows.length === 0) return;
+    if (applyCatalogo(rows)) {
+      renderVitrine("pronta");
+      renderVitrine("encomenda");
+      if (!silent) showToast("Catálogo atualizado pela gestão ✨");
+    }
+  } catch (e) {
+    if (!silent) showToast("Catálogo da gestão indisponível — usando exemplos");
+    console.warn("[catalogo]", e.message);
+  }
+}
+
+async function gravarPedidoLoja(dados) {
+  const itens = dados.itens.map((i) => ({
+    nome: i.name, tamanho: i.size, qtd: i.qty, preco: i.price, modo: i.mode,
+  }));
+  const completo = {
+    cliente: dados.nome,
+    telefone: dados.telefone,
+    bairro: dados.bairro,
+    rua: dados.rua,
+    referencia: dados.ref,
+    pagamento: dados.pagamento,
+    vendedor: dados.vendedor,
+    itens,
+    total: dados.total,
+    tipo: dados.tipo,
+    status: "Pendente",
+    origem: "loja",
+  };
+  const minimo = {
+    cliente: completo.cliente,
+    bairro: completo.bairro,
+    pagamento: completo.pagamento,
+    vendedor: completo.vendedor,
+    itens: completo.itens,
+    total: completo.total,
+  };
+  const post = async (body) =>
+    fetch(`${SUPA_URL}/rest/v1/pedidos`, {
+      method: "POST",
+      headers: { ...SUPA_HEADERS, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(body),
+    });
+  try {
+    let res = await post(completo);
+    if (!res.ok) res = await post(minimo);
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 const BRL = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const $ = (id) => document.getElementById(id);
@@ -114,7 +231,7 @@ function productCard(p, kind) {
         ${p.oldPrice ? `<span class="card-old">${BRL(p.oldPrice)}</span>` : ""}
       </div>
       ${p.offer ? `<span class="card-offer">✦ ${p.offer}</span>` : ""}
-      <div class="size-row">${SIZES.map((s) => `<button class="size-pill" data-size="${s}">${s}</button>`).join("")}</div>
+      <div class="size-row">${(p.sizes && p.sizes.length ? p.sizes : SIZES).map((s) => `<button class="size-pill" data-size="${s}">${s}</button>`).join("")}</div>
       <div class="card-foot">
         <button class="add-btn">${kind === "pronta" ? "Adicionar à sacola" : "Encomendar"}</button>
       </div>
@@ -345,6 +462,23 @@ $("checkoutForm").addEventListener("submit", (e) => {
   });
   store.set("zuryk_pedidos", pedidos.slice(0, 50));
 
+  /* Grava o pedido no sistema de gestão (Supabase) — não bloqueia o WhatsApp */
+  const tipos = [...new Set(cart.map((i) => (i.mode === "pronta" ? "pronta" : "encomenda")))];
+  gravarPedidoLoja({
+    nome,
+    telefone: "",
+    bairro,
+    rua,
+    ref,
+    pagamento: pay,
+    vendedor: seller,
+    itens: cart,
+    total,
+    tipo: tipos.length > 1 ? "misto" : tipos[0],
+  }).then((ok) => {
+    if (!ok) console.warn("[pedidos] não foi possível gravar no Supabase agora");
+  });
+
   window.open(`https://wa.me/${storeConfig.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
   showToast("Pedido enviado! Converse com o vendedor no WhatsApp 💬");
 });
@@ -479,8 +613,19 @@ function openAdmin() {
   $("adminPanel").hidden = true;
   $("adminPass").value = "";
 }
-$("adminEnter").addEventListener("click", () => {
-  if ($("adminPass").value !== ADMIN_PASS) {
+$("adminEnter").addEventListener("click", async () => {
+  let ok = false;
+  try {
+    const res = await fetch("/api/admin/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ senha: $("adminPass").value }),
+    });
+    ok = res.ok && (await res.json()).ok === true;
+  } catch {
+    ok = false;
+  }
+  if (!ok) {
     showToast("Senha incorreta 🔒");
     return;
   }
@@ -890,3 +1035,7 @@ renderVitrine("encomenda");
 renderCart();
 renderReviews();
 restartAuto();
+
+/* Catálogo da gestão: carrega já e sincroniza a cada 60 segundos */
+refreshCatalogo();
+setInterval(() => refreshCatalogo(), 60000);
