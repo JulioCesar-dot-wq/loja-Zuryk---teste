@@ -465,7 +465,22 @@ async function pubLoja(btn){
     }
     const r=await fetch(SUPA+'/rest/v1/catalogo?on_conflict=id',{method:'POST',headers:{'apikey':SUPK,'Authorization':'Bearer '+SUPK,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal','x-zy-gestao':ZYSEC},body:JSON.stringify(rows)});
     if(!r.ok)throw new Error('HTTP '+r.status);
-    const okm='\u2714 Publicado: '+rows.length+' modelo(s). A loja atualiza em at\u00e9 60 segundos.';
+    // Substitui em vez de somar: desativa no catálogo o que saiu da gestão
+    let sairam=0;
+    if(rows.length){
+      try{
+        const ar=await fetch(SUPA+'/rest/v1/catalogo?select=id',{headers:{'apikey':SUPK,'Authorization':'Bearer '+SUPK}});
+        if(ar.ok){
+          const all=await ar.json(),pub={};rows.forEach(r=>pub[r.id]=1);
+          const off=all.map(x=>x.id).filter(id=>!pub[id]);
+          if(off.length){
+            const dr=await fetch(SUPA+'/rest/v1/catalogo?id=in.('+encodeURIComponent(off.join(','))+')',{method:'PATCH',headers:{'apikey':SUPK,'Authorization':'Bearer '+SUPK,'Content-Type':'application/json','Prefer':'return=minimal','x-zy-gestao':ZYSEC},body:JSON.stringify({ativo:false})});
+            if(dr.ok)sairam=off.length;
+          }
+        }
+      }catch(e){}
+    }
+    const okm='\u2714 Publicado: '+rows.length+' modelo(s).'+(sairam?' ('+sairam+' item(ns) antigo(s) sa\u00edram da vitrine.)':'')+' A loja atualiza em at\u00e9 60 segundos.';
     if(pm)pm.textContent=okm;msg(okm,1);
   }catch(e){const em='\u2716 Erro ao publicar ('+e.message+')';if(pm)pm.textContent=em;msg(em,0)}
   btn.disabled=false;btn.textContent=old;draw();
