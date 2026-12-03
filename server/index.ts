@@ -58,6 +58,7 @@ ${[
 
 const app = express();
 app.use(express.json());
+app.use(express.urlencoded({ extended: false })); // formulários comuns (POST da tela de senha)
 
 /* ===== Porteiro da gestão (senha fica SÓ no servidor) ===== */
 const GESTAO_PATHS = ["/gestao", "/gestao.html"];
