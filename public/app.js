@@ -172,7 +172,7 @@ let storeConfig = {
   whatsappNumber: "5599981269154",
   sellers: [
     { name: "Júlio César", phone: "5599981269154" },
-    { name: "Daniel", phone: "55999991634741" },
+    { name: "Daniel", phone: "5599991634741" },
   ],
 };
 
