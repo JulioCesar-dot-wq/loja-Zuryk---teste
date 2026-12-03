@@ -58,6 +58,17 @@ async function fetchCatalogo() {
   return res.json();
 }
 
+function parseGifts(v) {
+  if (!v) return [];
+  if (Array.isArray(v)) return v.filter(Boolean);
+  const s = String(v).trim();
+  if (s.startsWith("[")) {
+    try { const a = JSON.parse(s); return Array.isArray(a) ? a.filter(Boolean) : []; }
+    catch { return []; }
+  }
+  return [s];
+}
+
 function mapCatalogo(rows) {
   const pronta = [];
   const encomenda = [];
@@ -81,7 +92,8 @@ function mapCatalogo(rows) {
       oldPrice,
       offer: r.oferta || "",
       featured: !!r.destaque,
-      brinde: !!r.brinde,
+      gifts: parseGifts(r.brinde),
+      brinde: parseGifts(r.brinde).length > 0,
       sizes: Array.isArray(r.tamanhos) ? r.tamanhos.map(Number).filter(Boolean) : [],
       photos: fotos,
       prazo: prazoTxt ? (/dia/i.test(prazoTxt) ? prazoTxt : `até ${prazoTxt} dias`) : "",
@@ -228,7 +240,7 @@ function productCard(p, kind) {
     `<span class="badge-mini">🚚 Entrega Grátis</span>`,
     p.brinde ? `<span class="badge-mini gift">🎁 Brinde</span>` : "",
   ].join("");
-  const photos = p.brinde ? [...p.photos, p.photos[0]] : p.photos;
+  const photos = p.photos;
   card.innerHTML = `
     <div class="card-img" data-gallery="${p.id}">
       <img src="${IMG(p.photos[0])}" alt="Tênis ${p.name}" loading="lazy" onerror="this.style.opacity='0.25'" />
@@ -252,7 +264,7 @@ function productCard(p, kind) {
       </div>
     </div>`;
 
-  card._photos = photos.map((id) => ({ id, brinde: p.brinde }));
+  card._photos = photos.map((id) => ({ id, brinde: false })).concat((p.gifts || []).map((u) => ({ id: u, brinde: true })));
   card._product = p;
 
   let selectedSize = null;
@@ -523,7 +535,7 @@ function renderLightbox() {
   const photo = lbPhotos[lbIndex];
   const img = $("lightboxImg");
   img.src = IMG(photo.id, 1400);
-  $("lightboxBrinde").style.display = photo.brinde && lbIndex === lbPhotos.length - 1 ? "inline-block" : "none";
+  $("lightboxBrinde").style.display = photo.brinde ? "inline-block" : "none";
   $("lightboxCount").textContent = `${lbIndex + 1} de ${lbPhotos.length}`;
   const thumbs = $("lightboxThumbs");
   thumbs.innerHTML = "";
@@ -532,6 +544,7 @@ function renderLightbox() {
     t.src = IMG(p.id, 200);
     t.alt = `Miniatura ${i + 1}`;
     if (i === lbIndex) t.classList.add("sel");
+    if (p.brinde) t.classList.add("gift");
     t.addEventListener("click", () => { lbIndex = i; renderLightbox(); });
     thumbs.appendChild(t);
   });
@@ -766,6 +779,13 @@ $("chatForm").addEventListener("submit", (e) => {
 });
 
 /* ===== Carrossel ===== */
+
+/* No celular, o banner de micropartículas entra fora do carrossel (só desktop) */
+if (window.matchMedia("(max-width: 700px)").matches) {
+  document.querySelectorAll("#carousel .slide").forEach((s) => {
+    if (s.querySelector(".particle-stage")) s.remove();
+  });
+}
 
 const slides = Array.from(document.querySelectorAll("#carousel .slide"));
 const dotsWrap = $("carDots");

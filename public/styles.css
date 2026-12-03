@@ -974,3 +974,6 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
   text-transform: uppercase;
   color: #8a6a3c;
 }
+
+/* Miniaturas de brinde no lightbox: contorno dourado para diferenciar */
+.lightbox-thumbs img.gift { box-shadow: 0 0 0 2px var(--gold); }
