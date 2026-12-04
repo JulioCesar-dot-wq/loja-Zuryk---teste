@@ -252,7 +252,7 @@ const VLOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA8AAAAH4CAYAAACFYIRyA
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 S=S||{user:null,products:[],sales:[],purchases:[],expenses:[],moves:[],fuel:[],cfg:{margin:40,fee:4}};
 S.cfg=S.cfg||{};if(S.cfg.frete==null)S.cfg.frete=12;S.suppliers=S.suppliers||[];S.inputs=S.inputs||[];S.photos=S.photos||[];S.wish=S.wish||[];let mem=S;
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}pushDB()};
+const save=()=>{try{S._at=Date.now();localStorage.setItem(K,JSON.stringify(S))}catch(e){}pushDB();try{pushState()}catch(e){}};
 const $=s=>document.querySelector(s),R=n=>'R$ '+(+n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -438,6 +438,13 @@ initDB();
 const SUPA='https://otrtqvkrgmrzfaeyjxlz.supabase.co',SUPK='sb_publishable_VuE37GijEQqjFZId15SJTQ_w0GbkIxg',ZYSEC='c18859622c1318d6d3430623e926b0d3';
 const ZYH={'apikey':SUPK,'Authorization':'Bearer '+SUPK,'Content-Type':'application/json','x-zy-gestao':ZYSEC};
 const PH_FALLBACK='https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=900&auto=format&fit=crop';
+  /* ===== Sincronização multi-aparelho (celular ↔ notebook) ===== */
+  let SPULL=0;
+  async function pullState(silent){try{const r=await fetch(SUPA+'/rest/v1/gestao_state?id=eq.1&select=data',{headers:{'apikey':SUPK,'Authorization':'Bearer '+SUPK}});if(!r.ok)return;const j=await r.json();if(!j.length)return;const d=j[0].data||{};if((d._at||0)>(S._at||0)){SPULL=Date.now();const u=S.user;for(const k in S)delete S[k];Object.assign(S,d);S.user=u||S.user;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}draw();if(!silent)msg('Dados atualizados de outro aparelho. ☁',1)}}catch(e){}}
+  let pushTimer=null;
+  function pushState(){clearTimeout(pushTimer);pushTimer=setTimeout(async()=>{if(Date.now()-SPULL<3000)return;try{const clone=JSON.parse(JSON.stringify(S));clone.photos=(clone.photos||[]).map(x=>/^data:/.test(String(x.img||''))?Object.assign({},x,{img:''}):x);await fetch(SUPA+'/rest/v1/gestao_state?on_conflict=id',{method:'POST',headers:ZYH,body:JSON.stringify({id:1,data:clone})})}catch(e){}},2500)}
+  async function migratePhotos(){for(const x of (S.photos||[])){if(/^data:/.test(String(x.img||''))){try{const u=await upFoto(x.pid,x.ang,x.img);if(u){x.img=u;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}}catch(e){}}}}
+  pullState(true);migratePhotos();setInterval(()=>{if(!document.hidden)pullState(true)},60000);
 async function upFoto(id,ang,img){
   if(!img)return '';
   if(/^https?:\/\//i.test(img))return img;
