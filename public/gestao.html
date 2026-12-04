@@ -445,6 +445,7 @@ const PH_FALLBACK='https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=8
   function pushState(){clearTimeout(pushTimer);pushTimer=setTimeout(async()=>{if(Date.now()-SPULL<3000)return;try{const clone=JSON.parse(JSON.stringify(S));clone.photos=(clone.photos||[]).map(x=>/^data:/.test(String(x.img||''))?Object.assign({},x,{img:''}):x);await fetch(SUPA+'/rest/v1/gestao_state?on_conflict=id',{method:'POST',headers:ZYH,body:JSON.stringify({id:1,data:clone})})}catch(e){}},2500)}
   async function migratePhotos(){for(const x of (S.photos||[])){if(/^data:/.test(String(x.img||''))){try{const u=await upFoto(x.pid,x.ang,x.img);if(u){x.img=u;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}}catch(e){}}}}
   pullState(true);migratePhotos();setInterval(()=>{if(!document.hidden)pullState(true)},60000);
+  setTimeout(async()=>{try{const r=await fetch(SUPA+'/rest/v1/gestao_state?id=eq.1&select=data',{headers:{'apikey':SUPK,'Authorization':'Bearer '+SUPK}});if(r.ok){const j=await r.json();if(!j.length&&(S.products.length||S.sales.length||S.purchases.length||S.inputs.length))pushState()}}catch(e){}},5000);
 async function upFoto(id,ang,img){
   if(!img)return '';
   if(/^https?:\/\//i.test(img))return img;
