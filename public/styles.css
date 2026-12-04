@@ -978,10 +978,16 @@ em, .brand-serif { font-family: var(--serif); font-style: italic; font-weight: 5
 /* Miniaturas de brinde no lightbox: contorno dourado para diferenciar */
 .lightbox-thumbs img.gift { box-shadow: 0 0 0 2px var(--gold); }
 
-/* ===== CELULAR: etiquetas dos cards saem de cima da foto e ficam abaixo dela ===== */
+/* ===== CELULAR: identidade visual minimalista — apenas o selo de nº de fotos, sobre a imagem ===== */
 @media (max-width: 699px) {
-  .card-img { display: flex; flex-direction: column; aspect-ratio: auto; }
-  .card-img img { flex: none; width: 100%; height: auto; aspect-ratio: 1 / 1; }
-  .card-badges { position: static; order: 2; padding: 8px 2px 0; gap: 5px; }
-  .badge-mini { font-size: 0.55rem; padding: 4px 8px; letter-spacing: 0.12em; }
+  .card-badges { top: 8px; left: 8px; right: auto; gap: 4px; }
+  .badge-mini { display: none; }
+  .badge-mini.count {
+    display: inline-block;
+    font-size: 0.55rem;
+    padding: 4px 8px;
+    letter-spacing: 0.12em;
+    background: rgba(14, 13, 11, 0.55);
+    backdrop-filter: blur(3px);
+  }
 }

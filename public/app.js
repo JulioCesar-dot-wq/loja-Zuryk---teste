@@ -236,7 +236,7 @@ function productCard(p, kind) {
   card.className = "card";
   const badges = [
     p.featured ? `<span class="badge-mini gold">Destaque</span>` : "",
-    `<span class="badge-mini">${p.photos.length} foto${p.photos.length > 1 ? "s" : ""}</span>`,
+    `<span class="badge-mini count">${p.photos.length} foto${p.photos.length > 1 ? "s" : ""}</span>`,
     `<span class="badge-mini">🚚 Entrega Grátis</span>`,
     p.brinde ? `<span class="badge-mini gift">🎁 Brinde</span>` : "",
   ].join("");
